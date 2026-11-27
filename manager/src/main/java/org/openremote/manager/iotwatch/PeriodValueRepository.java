@@ -135,7 +135,7 @@ public class PeriodValueRepository {
     }
 
     /** As OpenRemote writes the column: local time in the JVM default zone. */
-    private static LocalDateTime stored(Instant instant) {
+    static LocalDateTime stored(Instant instant) {
         return LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
     }
 
