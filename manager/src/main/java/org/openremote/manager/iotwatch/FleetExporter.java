@@ -24,11 +24,14 @@ import java.util.logging.Logger;
 import org.openremote.model.asset.Asset;
 import org.openremote.model.attribute.Attribute;
 import org.openremote.model.iotwatch.FleetColumns;
+import org.openremote.model.iotwatch.FleetExportReport;
 import org.openremote.model.iotwatch.FleetExportRequest;
 
 /**
  * Plans and streams the fleet CSV export: one CSV for one meter type, a row per meter and period
- * (month or day) with the start, end and consumption of each register group. Validation happens
+ * (month or day) with the start, end and consumption of each register group, or, for an interval
+ * type (FleetColumns.EXPORT_INTERVALS), with the period's consumption and its intervals received
+ * and expected. Validation happens
  * in plan, before anything is read or written; write streams in batches so memory stays bounded
  * by BATCH_SIZE assets, not by the export size.
  *
@@ -210,6 +213,9 @@ public class FleetExporter {
     public long write(ExportPlan plan, OutputStream out) throws IOException {
         out.write(FleetExportCsv.UTF8_BOM);
         Writer writer = new OutputStreamWriter(out, StandardCharsets.UTF_8);
+        if (FleetExportRegisters.isIntervalExport(plan.assetType()) && !plan.groups().isEmpty()) {
+            return writeIntervals(plan, out, writer);
+        }
         writer.write(FleetExportCsv.line(FleetExportCsv.header(plan.period(), plan.groups())));
         writer.flush();
         out.flush();
@@ -232,13 +238,7 @@ public class FleetExporter {
                 // empty, and the repository's values for it are dropped here. The first readable
                 // group gives end_reading_at.
                 List<String> readable = readable(plan.groups(), asset);
-                List<String> identity = FleetColumns.EXPORT_IDENTITY.stream()
-                        .map(name -> asset.getAttributes().get(name)
-                                .flatMap(Attribute::getValue)
-                                .map(FleetExportCsv::render)
-                                .map(FleetExportCsv::text)
-                                .orElse(""))
-                        .toList();
+                List<String> identity = identity(asset);
                 List<PeriodRows.PeriodRow> periodRows = PeriodRows.build(periods, readable,
                         onlyReadable(seed.getOrDefault(asset.getId(), Map.of()), readable),
                         onlyReadablePerPeriod(lastPerPeriod.getOrDefault(asset.getId(), Map.of()), readable));
@@ -263,6 +263,71 @@ public class FleetExporter {
         }
         writer.flush();
         return rows;
+    }
+
+    /**
+     * The interval kind: one row per asset and period with the summed consumption, the intervals
+     * received and the intervals the period has. A period without data, or an asset the caller
+     * cannot read the sum attribute of, gets empty consumption and 0 received, never 0 kWh.
+     */
+    private long writeIntervals(ExportPlan plan, OutputStream out, Writer writer) throws IOException {
+        FleetExportRegisters.Group group = plan.groups().get(0);
+        FleetColumns.IntervalExport export = FleetColumns.EXPORT_INTERVALS.get(plan.assetType());
+        writer.write(FleetExportCsv.line(FleetExportCsv.intervalHeader(plan.period(), group)));
+        writer.flush();
+        out.flush();
+
+        boolean monthly = plan.period().report() == FleetExportReport.MONTHLY;
+        List<LocalDate> periods = plan.period().periods();
+        Map<LocalDate, String> expected = new HashMap<>();
+        for (LocalDate start : periods) {
+            LocalDate end = monthly ? start.withDayOfMonth(start.lengthOfMonth()) : start;
+            expected.put(start, String.valueOf(IntervalDays.expectedIntervals(start, end)));
+        }
+        List<Asset<?>> assets = plan.assets();
+        long rows = 0;
+        for (int from = 0; from < assets.size(); from += BATCH_SIZE) {
+            List<Asset<?>> batch = assets.subList(from, Math.min(from + BATCH_SIZE, assets.size()));
+            List<String> ids = batch.stream()
+                    .filter(asset -> asset.getAttributes().has(group.attribute()))
+                    .map(Asset::getId).distinct().toList();
+            Map<String, Map<LocalDate, PeriodValueRepository.PeriodSum>> sums =
+                    ids.isEmpty() ? Map.of() : repository.sumPerPeriod(ids, export, plan.period());
+
+            for (Asset<?> asset : batch) {
+                List<String> identity = identity(asset);
+                Map<LocalDate, PeriodValueRepository.PeriodSum> perPeriod =
+                        asset.getAttributes().has(group.attribute())
+                                ? sums.getOrDefault(asset.getId(), Map.of()) : Map.of();
+                for (LocalDate period : periods) {
+                    PeriodValueRepository.PeriodSum sum = perPeriod.get(period);
+                    boolean received = sum != null && sum.received() > 0;
+                    List<String> cells = new ArrayList<>();
+                    cells.add(plan.period().label(period));
+                    cells.add(asset.getId());
+                    cells.add(asset.getName());
+                    cells.addAll(identity);
+                    cells.add(received ? PeriodRows.number(sum.sum()) : null);
+                    cells.add(received ? String.valueOf(sum.received()) : "0");
+                    cells.add(expected.get(period));
+                    writer.write(FleetExportCsv.line(cells));
+                    rows++;
+                }
+            }
+            writer.flush();
+        }
+        writer.flush();
+        return rows;
+    }
+
+    private static List<String> identity(Asset<?> asset) {
+        return FleetColumns.EXPORT_IDENTITY.stream()
+                .map(name -> asset.getAttributes().get(name)
+                        .flatMap(Attribute::getValue)
+                        .map(FleetExportCsv::render)
+                        .map(FleetExportCsv::text)
+                        .orElse(""))
+                .toList();
     }
 
     /** The group attributes present on the loaded asset, in group order. */

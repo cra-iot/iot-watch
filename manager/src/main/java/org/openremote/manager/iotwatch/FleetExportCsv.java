@@ -108,6 +108,22 @@ public final class FleetExportCsv {
         return header;
     }
 
+    /**
+     * The interval export header: the period column, assetId, name, the identity columns, then the
+     * consumption column (group key and unit), intervals_received and intervals_expected.
+     */
+    public static List<String> intervalHeader(FleetExportPeriod period, FleetExportRegisters.Group group) {
+        List<String> header = new ArrayList<>();
+        header.add(period.column());
+        header.add("assetId");
+        header.add("name");
+        header.addAll(FleetColumns.EXPORT_IDENTITY);
+        header.add(group.unit().isEmpty() ? group.key() : group.key() + "_" + group.unit());
+        header.add("intervals_received");
+        header.add("intervals_expected");
+        return header;
+    }
+
     /** assetType_report_from_to_stamp.csv; from and to as yyyy-MM (monthly) or yyyy-MM-dd (daily). */
     public static String fileName(String assetType, FleetExportPeriod period, Instant exportedAt) {
         return assetType + "_" + period.fileKey() + "_" + period.label(period.from()) + "_"

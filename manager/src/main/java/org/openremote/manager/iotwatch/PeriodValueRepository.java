@@ -2,8 +2,10 @@ package org.openremote.manager.iotwatch;
 
 import org.hibernate.Session;
 import org.openremote.container.persistence.PersistenceService;
+import org.openremote.model.iotwatch.FleetColumns;
 import org.openremote.model.iotwatch.FleetExportReport;
 
+import java.math.BigDecimal;
 import java.sql.Array;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -43,6 +45,18 @@ public class PeriodValueRepository {
                     + "AND ad.timestamp >= ? AND ad.timestamp < ? "
                     + "GROUP BY 1, 2, 3";
 
+    // Interval exports: the daily sum and count data points summed per period, bucketed as PERIOD_SQL does.
+    // A daily point is stamped 1 ms before the next Prague midnight, so it stays in its own day.
+    private static final String SUM_SQL =
+            "SELECT ad.entity_id, "
+                    + "date_trunc(?, ((ad.timestamp AT TIME ZONE ?) AT TIME ZONE ?))::date AS period, "
+                    + "sum(CASE WHEN ad.attribute_name = ? THEN (ad.value #>> '{}')::numeric END) AS total, "
+                    + "sum(CASE WHEN ad.attribute_name = ? THEN (ad.value #>> '{}')::numeric END) AS received "
+                    + "FROM asset_datapoint ad "
+                    + "WHERE ad.entity_id = ANY(?) AND ad.attribute_name IN (?, ?) "
+                    + "AND jsonb_typeof(ad.value) = 'number' AND ad.timestamp >= ? AND ad.timestamp < ? "
+                    + "GROUP BY 1, 2";
+
     private static final String SEED_SQL =
             "SELECT e.entity_id, a.attribute_name, s.value, s.timestamp "
                     + "FROM unnest(?::varchar[]) AS e(entity_id) "
@@ -53,6 +67,10 @@ public class PeriodValueRepository {
                     + "AND jsonb_typeof(d.value) <> 'null' "
                     + "AND d.timestamp < ? AND d.timestamp >= ? "
                     + "ORDER BY d.timestamp DESC LIMIT 1) s";
+
+    /** The sums of one asset and period: sum as a plain numeric string (null without sum points), received intervals. */
+    public record PeriodSum(String sum, long received) {
+    }
 
     private final PersistenceService persistenceService;
     private final int lookbackWeeks;
@@ -89,6 +107,44 @@ public class PeriodValueRepository {
                                         .computeIfAbsent(periodStart, k -> new HashMap<>())
                                         .put(rs.getString("attribute_name"),
                                                 new PeriodRows.Reading(rs.getString("value"), instant(rs, "reading_at")));
+                            }
+                        }
+                    }
+                    return result;
+                }));
+    }
+
+    /** assetId → period start (in FleetExportPeriod.ZONE) → sum of the daily sum and count data points. */
+    public Map<String, Map<LocalDate, PeriodSum>> sumPerPeriod(
+            List<String> assetIds, FleetColumns.IntervalExport export, FleetExportPeriod period) {
+        Map<String, Map<LocalDate, PeriodSum>> result = new HashMap<>();
+        if (assetIds.isEmpty()) {
+            return result;
+        }
+        String truncUnit = period.report() == FleetExportReport.MONTHLY ? "month" : "day";
+        String zoneId = sqlZone(FleetExportPeriod.ZONE);
+        String storedZone = sqlZone(ZoneId.systemDefault());
+        return persistenceService.doReturningTransaction(em ->
+                em.unwrap(Session.class).doReturningWork(connection -> {
+                    try (PreparedStatement st = connection.prepareStatement(SUM_SQL)) {
+                        st.setString(1, truncUnit);
+                        st.setString(2, storedZone);
+                        st.setString(3, zoneId);
+                        st.setString(4, export.sumAttribute());
+                        st.setString(5, export.countAttribute());
+                        st.setArray(6, varcharArray(connection, assetIds));
+                        st.setString(7, export.sumAttribute());
+                        st.setString(8, export.countAttribute());
+                        st.setObject(9, stored(period.start()));
+                        st.setObject(10, stored(period.end()));
+                        try (ResultSet rs = st.executeQuery()) {
+                            while (rs.next()) {
+                                BigDecimal total = rs.getBigDecimal("total");
+                                BigDecimal received = rs.getBigDecimal("received");
+                                result.computeIfAbsent(rs.getString("entity_id"), k -> new HashMap<>())
+                                        .put(rs.getObject("period", LocalDate.class), new PeriodSum(
+                                                total == null ? null : total.toPlainString(),
+                                                received == null ? 0 : received.longValue()));
                             }
                         }
                     }

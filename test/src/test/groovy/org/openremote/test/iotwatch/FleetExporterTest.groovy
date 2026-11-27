@@ -8,8 +8,10 @@ import org.openremote.manager.iotwatch.PeriodRows
 import org.openremote.manager.iotwatch.PeriodValueRepository
 import org.openremote.model.asset.Asset
 import org.openremote.model.attribute.MetaItem
+import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset
 import org.openremote.model.electricmeter.ElectricMeterAsset
 import org.openremote.model.gasmeter.GasMeterAsset
+import org.openremote.model.iotwatch.FleetColumns
 import org.openremote.model.iotwatch.FleetExportReport
 import org.openremote.model.iotwatch.FleetExportRequest
 import org.openremote.model.iotwatch.FleetQuery
@@ -72,6 +74,17 @@ class FleetExporterTest extends Specification {
             return result
         }
 
+        /** assetId → period start → sums, answered by sumPerPeriod for the requested ids. */
+        Map<String, Map<LocalDate, PeriodValueRepository.PeriodSum>> sums = [:]
+        List<String> summedTypes = []
+
+        @Override
+        Map<String, Map<LocalDate, PeriodValueRepository.PeriodSum>> sumPerPeriod(
+                List<String> assetIds, FleetColumns.IntervalExport export, FleetExportPeriod period) {
+            summedTypes << export.sumAttribute()
+            return sums.findAll { assetIds.contains(it.key) }
+        }
+
         @Override
         Map<String, Map<String, PeriodRows.Reading>> seed(
                 List<String> assetIds, List<String> attributes, FleetExportPeriod period) {
@@ -100,6 +113,16 @@ class FleetExporterTest extends Specification {
         asset.getAttributes().getOrCreate(ElectricMeterAsset.ENERGY_ACTIVE_TOTAL_ATTRIBUTE_DESCRIPTOR)
         asset.getAttributes().getOrCreate(ElectricMeterAsset.ENERGY_ACTIVE_T1_ATTRIBUTE_DESCRIPTOR)
         asset.getAttributes().getOrCreate(ElectricMeterAsset.ENERGY_ACTIVE_T2_ATTRIBUTE_DESCRIPTOR)
+        return asset
+    }
+
+    static ElectricityIntervalMeterAsset interval(String id, String name, boolean withSum = true) {
+        def asset = new ElectricityIntervalMeterAsset(name)
+        asset.setId(id)
+        asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR).setValue("TEST-EUI-" + id)
+        if (withSum) {
+            asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.ENERGY_CONSUMPTION_DAY_ATTRIBUTE_DESCRIPTOR)
+        }
         return asset
     }
 
@@ -143,14 +166,15 @@ class FleetExporterTest extends Specification {
      * loader answers with the matched assets of a type (here: all of them, as an admin sees them).
      */
     FleetExporter.ExportPlan planFor(FleetExporter exporter, FleetExportRequest request,
-                                     Map<String, List<Asset<?>>> devices, boolean restricted = false) {
+                                     Map<String, List<Asset<?>>> devices, boolean restricted = false,
+                                     Instant now = NOW) {
         Map<String, Set<String>> matchedIds = devices.collectEntries { type, assets ->
             [(type): assets.collect { it.id } as LinkedHashSet<String>]
         }
         return exporter.plan(request, matchedIds, { String type, Set<String> ids, List<String> attributes ->
             loads << [type, ids, attributes]
             return devices[type].findAll { ids.contains(it.id) }
-        } as FleetExporter.AssetLoader, restricted, NOW)
+        } as FleetExporter.AssetLoader, restricted, now)
     }
 
     byte[] export(FleetExporter.ExportPlan plan) {
@@ -378,6 +402,117 @@ class FleetExporterTest extends Specification {
 
         then:
         plan.groups()*.key() == ["total", "t1", "t2"]
+    }
+
+    static final Instant INTERVAL_NOW = Instant.parse("2026-11-25T09:00:00Z")
+
+    def "daily interval export writes consumption and completeness"() {
+        given:
+        def repository = new FakeRepository(sums: ["id1": [(LocalDate.parse("2026-11-19")): new PeriodValueRepository.PeriodSum("358.5", 93)]])
+        def intervalExporter = new FleetExporter(repository, 1_000_000, 2)
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", FleetExportReport.DAILY, "2026-11-19", "2026-11-19"),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "I")]], false, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        def rows = intervalExporter.write(plan, out)
+        def lines = lines(out.toByteArray())
+
+        then:
+        rows == 1
+        lines[0].split(",").toList() == FleetExportCsv.intervalHeader(plan.period(), plan.groups()[0])
+        lines[0].split(",").toList() == ["date", "assetId", "name", "meter_id", "devEui", "external_id", "delivery_point_id",
+                                         "consumption_kWh", "intervals_received", "intervals_expected"]
+        lines[1] == "2026-11-19,id1,I,,\"=\"\"TEST-EUI-id1\"\"\",,,358.5,93,96"
+        repository.summedTypes == ["energy_consumption_day"]
+        repository.queried.isEmpty()
+        loads[0][2] == ["meter_id", "devEui", "external_id", "delivery_point_id", "energy_consumption_day"]
+    }
+
+    def "monthly interval export expects the month's intervals"() {
+        given:
+        def repository = new FakeRepository(sums: ["id1": [(LocalDate.parse("2026-10-01")): new PeriodValueRepository.PeriodSum("11000.25", 2975)]])
+        def intervalExporter = new FleetExporter(repository, 1_000_000, 2)
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", FleetExportReport.MONTHLY, "2026-10-01", "2026-10-01"),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "I")]], false, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        intervalExporter.write(plan, out)
+        def cells = lines(out.toByteArray())[1].split(",", -1).toList()
+
+        then:
+        cells[0] == "2026-10"
+        cells.takeRight(3) == ["11000.25", "2975", "2980"]
+    }
+
+    def "a period without data has empty consumption and 0 received"() {
+        given:
+        def repository = new FakeRepository(sums: ["id1": [(LocalDate.parse("2026-11-19")): new PeriodValueRepository.PeriodSum("12", 48)]])
+        def intervalExporter = new FleetExporter(repository, 1_000_000, 2)
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", FleetExportReport.DAILY, "2026-11-19", "2026-11-20"),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "A"), interval("id2", "B", false)]], false, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        intervalExporter.write(plan, out)
+        def rows = lines(out.toByteArray()).drop(1).collect { it.split(",", -1).toList() }
+
+        then:
+        rows.collect { [it[0], it[1]] + it.takeRight(3) } == [
+                ["2026-11-19", "id1", "12", "48", "96"],
+                ["2026-11-20", "id1", "", "0", "96"],
+                ["2026-11-19", "id2", "", "0", "96"],
+                ["2026-11-20", "id2", "", "0", "96"]]
+    }
+
+    def "an interval sum without received intervals is not written as consumption"() {
+        given:
+        def repository = new FakeRepository(sums: ["id1": [(LocalDate.parse("2026-11-19")): new PeriodValueRepository.PeriodSum("0", 0)]])
+        def intervalExporter = new FleetExporter(repository, 1_000_000, 2)
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", FleetExportReport.DAILY, "2026-11-19", "2026-11-19"),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "I")]], false, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        intervalExporter.write(plan, out)
+
+        then:
+        lines(out.toByteArray())[1].endsWith(",,0,96")
+    }
+
+    def "restricted callers can export interval meters"() {
+        given:
+        def repository = new FakeRepository(sums: ["id1": [(LocalDate.parse("2026-11-19")): new PeriodValueRepository.PeriodSum("1.5", 96)]])
+        def intervalExporter = new FleetExporter(repository, 1_000_000, 2)
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", FleetExportReport.DAILY, "2026-11-19", "2026-11-19"),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "I")]], true, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        def rows = intervalExporter.write(plan, out)
+
+        then:
+        plan.groups()*.key() == ["consumption"]
+        rows == 1
+        lines(out.toByteArray())[1].endsWith(",1.5,96,96")
+    }
+
+    def "an empty interval search gives the interval header"() {
+        given:
+        def plan = intervalPlanWithoutDevices()
+        def out = new ByteArrayOutputStream()
+
+        when:
+        exporter.write(plan, out)
+
+        then:
+        lines(out.toByteArray()) == [FleetExportCsv.line(FleetExportCsv.intervalHeader(plan.period(), plan.groups()[0])).trim()]
+    }
+
+    FleetExporter.ExportPlan intervalPlanWithoutDevices() {
+        return exporter.plan(request("ElectricityIntervalMeterAsset", FleetExportReport.DAILY, "2026-11-19", "2026-11-19"),
+                [:], { String type, Set<String> ids, List<String> attributes -> [] } as FleetExporter.AssetLoader, false, INTERVAL_NOW)
     }
 
     def "file name"() {

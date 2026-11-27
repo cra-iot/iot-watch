@@ -63,4 +63,21 @@ class FleetExportRegistersTest extends Specification {
         group.unit() == FleetExportRegisters.unit(descriptor)
         !group.unit().isEmpty()
     }
+
+    def "interval meters export one consumption group in kWh"() {
+        expect:
+        [false, true].every { restricted ->
+            def groups = FleetExportRegisters.groups("ElectricityIntervalMeterAsset", restricted)
+            groups.size() == 1 && groups[0].key() == "consumption" &&
+                    groups[0].attribute() == "energy_consumption_day" && groups[0].unit() == "kWh"
+        }
+        FleetExportRegisters.exportable("ElectricityIntervalMeterAsset")
+    }
+
+    def "only interval meters are interval exports"() {
+        expect:
+        FleetExportRegisters.isIntervalExport("ElectricityIntervalMeterAsset")
+        !FleetExportRegisters.isIntervalExport("ElectricMeterAsset")
+        !FleetExportRegisters.isIntervalExport(null)
+    }
 }

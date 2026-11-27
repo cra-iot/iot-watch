@@ -5,6 +5,9 @@ import org.openremote.manager.asset.AssetStorageService
 import org.openremote.manager.datapoint.AssetDatapointService
 import org.openremote.manager.iotwatch.PeriodValueRepository
 import org.openremote.manager.iotwatch.FleetExportPeriod
+import org.openremote.manager.iotwatch.IntervalDays
+import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset
+import org.openremote.model.iotwatch.FleetColumns
 import org.openremote.manager.security.ManagerIdentityService
 import org.openremote.model.iotwatch.FleetExportReport
 import org.openremote.model.security.Realm
@@ -33,6 +36,7 @@ class PeriodValueRepositoryTest extends Specification implements ManagerContaine
 
     @Shared String assetId
     @Shared String otherAssetId
+    @Shared String intervalAssetId
     @Shared PeriodValueRepository repository
     @Shared PeriodValueRepository shortLookback
 
@@ -62,6 +66,12 @@ class PeriodValueRepositoryTest extends Specification implements ManagerContaine
         point(datapointService, otherAssetId, ATTRIBUTE, 8.0d, "2026-09-15T12:00:00Z")
         point(datapointService, assetId, ATTRIBUTE, 16.0d, "2026-10-30T09:00:00Z")
 
+        def intervalMeter = new ElectricityIntervalMeterAsset("TEST-EXPORT-INTERVAL-0001")
+        intervalMeter.setRealm(REALM)
+        intervalAssetId = assetStorageService.merge(intervalMeter).getId()
+        dayPoint(datapointService, intervalAssetId, "2026-10-10", 10.5d, 96)
+        dayPoint(datapointService, intervalAssetId, "2026-10-20", 20.25d, 95)
+
         repository = new PeriodValueRepository(persistenceService, 0)
         shortLookback = new PeriodValueRepository(persistenceService, 1)
     }
@@ -83,6 +93,13 @@ class PeriodValueRepositoryTest extends Specification implements ManagerContaine
 
     static void point(AssetDatapointService service, String id, String attribute, Object value, String at) {
         service.upsertValue(id, attribute, value, Instant.parse(at).toEpochMilli())
+    }
+
+    /** A daily interval data point pair, stamped 23:59:59.999 Prague time as the interval processor does. */
+    static void dayPoint(AssetDatapointService service, String id, String day, double sum, int count) {
+        long stamp = IntervalDays.dayStampMillis(LocalDate.parse(day))
+        service.upsertValue(id, "energy_consumption_day", sum, stamp)
+        service.upsertValue(id, "interval_count_day", count, stamp)
     }
 
     static FleetExportPeriod period(FleetExportReport report, String from, String to) {
@@ -188,5 +205,30 @@ class PeriodValueRepositoryTest extends Specification implements ManagerContaine
         attributes == [ATTRIBUTE] as Set
         daily[assetId].keySet().max() <= LocalDate.parse("2026-10-31")
         daily[assetId].values().every { it[ATTRIBUTE].at() < range.end() }
+    }
+
+    def "monthly interval sums add up the daily points"() {
+        when:
+        def export = FleetColumns.EXPORT_INTERVALS["ElectricityIntervalMeterAsset"]
+        def months = repository.sumPerPeriod([intervalAssetId], export,
+                period(FleetExportReport.MONTHLY, "2026-10-01", "2026-10-01"))[intervalAssetId]
+        def october = months[LocalDate.parse("2026-10-01")]
+
+        then:
+        months.keySet() == [LocalDate.parse("2026-10-01")] as Set
+        new BigDecimal(october.sum()) == new BigDecimal("30.75")
+        october.received() == 191
+    }
+
+    def "a daily point stamped 23:59:59.999 Prague stays in its day"() {
+        when:
+        def export = FleetColumns.EXPORT_INTERVALS["ElectricityIntervalMeterAsset"]
+        def days = repository.sumPerPeriod([intervalAssetId], export,
+                period(FleetExportReport.DAILY, "2026-10-10", "2026-10-11"))[intervalAssetId]
+
+        then:
+        days.keySet() == [LocalDate.parse("2026-10-10")] as Set
+        new BigDecimal(days[LocalDate.parse("2026-10-10")].sum()) == new BigDecimal("10.5")
+        days[LocalDate.parse("2026-10-10")].received() == 96
     }
 }

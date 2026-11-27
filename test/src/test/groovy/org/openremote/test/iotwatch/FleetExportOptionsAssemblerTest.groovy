@@ -64,4 +64,16 @@ class FleetExportOptionsAssemblerTest extends Specification {
         options.lastDay == "2026-11-11"
         options.lastMonth == "2026-10"
     }
+
+    def "interval meters are offered with their device count"() {
+        when:
+        def options = assemble([ElectricityIntervalMeterAsset: 4, WaterMeterAsset: 3], true)
+        def interval = options.types.find { it.type == "ElectricityIntervalMeterAsset" }
+
+        then:
+        interval.deviceCount == 4
+        interval.groups*.key == ["consumption"]
+        interval.groups*.attribute == ["energy_consumption_day"]
+        interval.groups[0].unit == "kWh"
+    }
 }

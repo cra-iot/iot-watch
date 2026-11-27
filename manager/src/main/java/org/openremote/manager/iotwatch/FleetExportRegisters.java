@@ -18,6 +18,10 @@ import org.openremote.model.value.MetaItemType;
  * Which attributes form the groups is the fixed table FleetColumns.EXPORT_REGISTERS; this class
  * resolves them against the type's descriptors, so label, unit and restricted access come from
  * the model. A group whose attribute is not declared on the type is dropped.
+ *
+ * An interval type (FleetColumns.EXPORT_INTERVALS) has one group instead, whose attribute is the
+ * daily sum attribute; it exists only when both the sum and the count attribute are declared and,
+ * for a restricted caller, both are restricted-readable.
  */
 public final class FleetExportRegisters {
 
@@ -42,6 +46,10 @@ public final class FleetExportRegisters {
 
     /** Register groups of the type in table order; restricted: only ACCESS_RESTRICTED_READ ones. */
     public static List<Group> groups(String assetType, boolean restricted) {
+        FleetColumns.IntervalExport interval = assetType == null ? null : FleetColumns.EXPORT_INTERVALS.get(assetType);
+        if (interval != null) {
+            return intervalGroups(assetType, interval, restricted);
+        }
         Map<String, String> table = FleetColumns.EXPORT_REGISTERS.get(assetType);
         if (table == null) {
             return List.of();
@@ -56,6 +64,26 @@ public final class FleetExportRegisters {
                         }
                     });
                     return List.copyOf(groups);
+                })
+                .orElse(List.of());
+    }
+
+    /** True when the type exports interval consumption and completeness instead of registers. */
+    public static boolean isIntervalExport(String assetType) {
+        return assetType != null && FleetColumns.EXPORT_INTERVALS.containsKey(assetType);
+    }
+
+    private static List<Group> intervalGroups(String assetType, FleetColumns.IntervalExport interval,
+                                              boolean restricted) {
+        return ValueUtil.getAssetInfo(assetType)
+                .map(info -> {
+                    AttributeDescriptor<?> sum = info.getAttributeDescriptors().get(interval.sumAttribute());
+                    AttributeDescriptor<?> count = info.getAttributeDescriptors().get(interval.countAttribute());
+                    if (sum == null || count == null
+                            || (restricted && !(isRestrictedReadable(sum) && isRestrictedReadable(count)))) {
+                        return List.<Group>of();
+                    }
+                    return List.of(new Group(interval.key(), interval.sumAttribute(), label(sum), unit(sum)));
                 })
                 .orElse(List.of());
     }

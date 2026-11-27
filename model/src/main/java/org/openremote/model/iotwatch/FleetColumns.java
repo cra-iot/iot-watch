@@ -64,6 +64,19 @@ public final class FleetColumns {
         EXPORT_REGISTERS = Collections.unmodifiableMap(exports);
     }
 
+    /**
+     * An interval export: instead of register start and end, the sum of the daily consumption data
+     * points (sumAttribute) and of the daily interval counts (countAttribute) per period. key is the
+     * column prefix of the consumption column.
+     */
+    public record IntervalExport(String key, String sumAttribute, String countAttribute) {
+    }
+
+    /** Interval exports per type; a type listed here exports consumption and completeness, not registers. */
+    public static final Map<String, IntervalExport> EXPORT_INTERVALS = Map.of(
+            "ElectricityIntervalMeterAsset",
+            new IntervalExport("consumption", "energy_consumption_day", "interval_count_day"));
+
     private static Map<String, String> groups(String... keyAndAttribute) {
         Map<String, String> groups = new LinkedHashMap<>();
         for (int i = 0; i < keyAndAttribute.length; i += 2) {
