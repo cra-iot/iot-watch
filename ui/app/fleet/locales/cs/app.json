@@ -4,6 +4,7 @@
     "asset": {
       "CustomAsset": "Vlastní asset",
       "ElectricMeterAsset": "Elektroměr",
+      "ElectricityIntervalMeterAsset": "Elektroměr (čtvrthodinová data)",
       "GasMeterAsset": "Plynoměr",
       "HeatMeterAsset": "Měřič tepla",
       "PassageCounterAsset": "Počítadlo průchodů",

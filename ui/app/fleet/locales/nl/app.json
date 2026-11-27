@@ -4,6 +4,7 @@
     "asset": {
       "CustomAsset": "Aangepast asset",
       "ElectricMeterAsset": "Elektriciteitsmeter",
+      "ElectricityIntervalMeterAsset": "Elektriciteitsmeter (kwartierdata)",
       "GasMeterAsset": "Gasmeter",
       "HeatMeterAsset": "Warmtemeter",
       "PassageCounterAsset": "Doorgangsteller",

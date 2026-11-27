@@ -4,6 +4,7 @@
     "asset": {
       "CustomAsset": "Custom asset",
       "ElectricMeterAsset": "Electricity meter",
+      "ElectricityIntervalMeterAsset": "Electricity meter (interval data)",
       "GasMeterAsset": "Gas meter",
       "HeatMeterAsset": "Heat meter",
       "PassageCounterAsset": "Passage counter",

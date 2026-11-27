@@ -1,5 +1,6 @@
 package org.openremote.test.iotwatch
 
+import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset
 import org.openremote.model.electricmeter.ElectricMeterAsset
 import org.openremote.model.gasmeter.GasMeterAsset
 import org.openremote.model.heatmeter.HeatMeterAsset
@@ -33,7 +34,8 @@ class DevEuiDescriptorTest extends Specification {
             HeatMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR,
             GasMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR,
             PassageCounterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR,
-            SoundLevelMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR
+            SoundLevelMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR,
+            ElectricityIntervalMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR
         ]
     }
 
@@ -52,7 +54,8 @@ class DevEuiDescriptorTest extends Specification {
             HeatMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR,
             GasMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR,
             PassageCounterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR,
-            SoundLevelMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR
+            SoundLevelMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR,
+            ElectricityIntervalMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR
         ]
     }
 
@@ -71,7 +74,8 @@ class DevEuiDescriptorTest extends Specification {
             HeatMeterAsset.RAW_VALUE_ATTRIBUTE_DESCRIPTOR,
             GasMeterAsset.RAW_VALUE_ATTRIBUTE_DESCRIPTOR,
             PassageCounterAsset.RAW_VALUE_ATTRIBUTE_DESCRIPTOR,
-            SoundLevelMeterAsset.RAW_VALUE_ATTRIBUTE_DESCRIPTOR
+            SoundLevelMeterAsset.RAW_VALUE_ATTRIBUTE_DESCRIPTOR,
+            ElectricityIntervalMeterAsset.RAW_VALUE_ATTRIBUTE_DESCRIPTOR
         ]
     }
 }
