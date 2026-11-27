@@ -5,6 +5,7 @@ import org.openremote.container.message.MessageBrokerService;
 import org.openremote.container.persistence.PersistenceService;
 import org.openremote.manager.asset.AssetProcessingService;
 import org.openremote.manager.asset.AssetStorageService;
+import org.openremote.manager.datapoint.AssetDatapointService;
 import org.openremote.manager.event.ClientEventService;
 import org.openremote.model.Container;
 import org.openremote.model.ContainerService;
@@ -47,6 +48,7 @@ public class IotWatchDecodeService implements ContainerService {
     protected AssetProcessingService assetProcessingService;
     protected ClientEventService clientEventService;
     protected MessageBrokerService messageBrokerService;
+    protected IntervalMeterProcessor intervalProcessor;
 
     @Override
     public void init(Container container) throws Exception {
@@ -54,6 +56,8 @@ public class IotWatchDecodeService implements ContainerService {
         assetProcessingService = container.getService(AssetProcessingService.class);
         clientEventService = container.getService(ClientEventService.class);
         messageBrokerService = container.getService(MessageBrokerService.class);
+        intervalProcessor = new IntervalMeterProcessor(new DatapointIntervalStore(
+            container.getService(AssetDatapointService.class), container.getService(PersistenceService.class)));
     }
 
     @Override
@@ -182,6 +186,12 @@ public class IotWatchDecodeService implements ContainerService {
         @SuppressWarnings("unchecked")
         Map<String, Object> message = (Map<String, Object>) raw;
         try {
+            if (cp.plan().decoder() instanceof IntervalMeterDecoder) {
+                intervalProcessor.process(event.getId(), message, cp.plan().targetNames(), event.getTimestamp(),
+                        w -> LOG.warning("IoT Watch interval decode [" + event.getId() + "]: " + w))
+                    .forEach(this::dispatch);
+                return;
+            }
             ReadingRouter.RouteResult rr = ReadingRouter.route(
                 message, cp.externalId(), cp.plan().targetNames(), cp.contestedNames(),
                 event.getTimestamp());

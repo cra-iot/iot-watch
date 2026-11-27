@@ -1,11 +1,14 @@
 package org.openremote.test.iotwatch
 
 import org.openremote.manager.iotwatch.DecoderRegistry
+import org.openremote.manager.iotwatch.IntervalMeterDecoder
+import org.openremote.manager.iotwatch.IntervalMeterProcessor
 import org.openremote.manager.iotwatch.IotWatchDecodeService
 import org.openremote.manager.iotwatch.IotWatchDecodeService.CachedPlan
 import org.openremote.manager.iotwatch.SameNameDecoder
 import org.openremote.model.attribute.AttributeEvent
 import org.openremote.model.util.ValueUtil
+import org.openremote.model.datapoint.ValueDatapoint
 import org.openremote.model.watermeter.WaterMeterAsset
 import spock.lang.Specification
 
@@ -140,5 +143,46 @@ class IotWatchDecodeServiceTest extends Specification {
         service.dispatched.size() == 1
         service.dispatched[0].ref.name == "currentReading"
         service.dispatched[0].timestamp == MSG_TS - DAY
+    }
+
+    private static Map intervalMessage() {
+        return [data_decoded: [readings: [
+                [measured_at: 1_700_000_000_000L, power_total: 4.0d, energy_active_interval: 1.0d],
+                [measured_at: 1_700_000_900_000L, power_total: 8.0d, energy_active_interval: 2.0d]]]]
+    }
+
+    def "an interval meter message goes to the interval processor, not the reading router"() {
+        given:
+        def store = new FakeIntervalStore()
+        service.intervalProcessor = new IntervalMeterProcessor(store)
+        service.planCache.put("iv1", new IotWatchDecodeService.CachedPlan("master", null,
+            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), null, [] as Set))
+
+        when:
+        service.onRawValue(new AttributeEvent("iv1", "rawValue", intervalMessage(), MSG_TS))
+
+        then:
+        service.dispatched*.ref*.name.flatten().contains("energy_consumption_day")
+        store.series("iv1", IntervalMeterProcessor.ENERGY).size() == 2
+    }
+
+    def "a processor failure is logged, not thrown"() {
+        given:
+        def failing = new FakeIntervalStore() {
+            @Override
+            void upsert(String assetId, String attribute, List<ValueDatapoint<?>> values) {
+                throw new IllegalStateException("boom")
+            }
+        }
+        service.intervalProcessor = new IntervalMeterProcessor(failing)
+        service.planCache.put("iv1", new IotWatchDecodeService.CachedPlan("master", null,
+            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), null, [] as Set))
+
+        when:
+        service.onRawValue(new AttributeEvent("iv1", "rawValue", intervalMessage(), MSG_TS))
+
+        then:
+        noExceptionThrown()
+        service.dispatched.isEmpty()
     }
 }

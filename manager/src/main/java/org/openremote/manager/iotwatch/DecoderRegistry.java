@@ -1,6 +1,7 @@
 package org.openremote.manager.iotwatch;
 
 import org.openremote.model.asset.Asset;
+import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset;
 import org.openremote.model.electricmeter.ElectricMeterAsset;
 import org.openremote.model.gasmeter.GasMeterAsset;
 import org.openremote.model.heatmeter.HeatMeterAsset;
@@ -31,6 +32,7 @@ public class DecoderRegistry {
         DeviceDecoder sameName = new SameNameDecoder();
         DeviceDecoder gnss = new GnssDecoder();
         byClass = Map.of(
+            ElectricityIntervalMeterAsset.class, new IntervalMeterDecoder(),
             WaterMeterAsset.class, sameName,
             ElectricMeterAsset.class, sameName,
             HeatMeterAsset.class, sameName,
@@ -45,7 +47,7 @@ public class DecoderRegistry {
     public List<Class<? extends Asset>> assetClasses() {
         return List.of(WaterMeterAsset.class, ElectricMeterAsset.class, HeatMeterAsset.class,
             GasMeterAsset.class, PassageCounterAsset.class, SoundLevelMeterAsset.class, TrackerAsset.class,
-            ShipTrackerAsset.class);
+            ShipTrackerAsset.class, ElectricityIntervalMeterAsset.class);
     }
 
     public Optional<DecodePlan> planFor(Asset<?> asset) {

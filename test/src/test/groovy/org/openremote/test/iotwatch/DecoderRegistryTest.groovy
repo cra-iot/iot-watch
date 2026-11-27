@@ -2,6 +2,9 @@ package org.openremote.test.iotwatch
 
 import org.openremote.manager.iotwatch.DecoderRegistry
 import org.openremote.manager.iotwatch.GnssDecoder
+import org.openremote.manager.iotwatch.IntervalMeterDecoder
+import org.openremote.manager.iotwatch.IntervalMeterProcessor
+import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset
 import org.openremote.manager.iotwatch.SameNameDecoder
 import org.openremote.model.asset.impl.ThingAsset
 import org.openremote.model.gasmeter.GasMeterAsset
@@ -470,5 +473,16 @@ class DecoderRegistryTest extends Specification {
 
     private static Map<String, Object> ingested(String json) {
         return ValueUtil.JSON.convertValue(ValueUtil.JSON.readTree(json), ValueType.ObjectMap.class)
+    }
+
+    def "interval meters get the interval decoder with the provisioned measurement attributes"() {
+        when:
+        def plan = registry.planFor(new ElectricityIntervalMeterAsset("x"))
+
+        then:
+        plan.isPresent()
+        plan.get().decoder() instanceof IntervalMeterDecoder
+        plan.get().targetNames() == IntervalMeterProcessor.ATTRIBUTES
+        registry.assetClasses().contains(ElectricityIntervalMeterAsset)
     }
 }
