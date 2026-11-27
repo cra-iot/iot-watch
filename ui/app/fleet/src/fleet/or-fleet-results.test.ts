@@ -94,6 +94,19 @@ describe("or-fleet-results", () => {
             expect(header.getAttribute("title")).toContain("Volume");
         });
 
+        it("names the day of an interval meter's daily value, also with a single register", async () => {
+            const daily = { name: "energy_consumption_day", label: "Daily energy consumption", primary: true, selected: true, numeric: true,
+                units: [], assetType: "ElectricityIntervalMeterAsset" };
+            const interval = meter("i", { type: "ElectricityIntervalMeterAsset", primaryName: "energy_consumption_day",
+                values: { energy_consumption_day: 358.5 }, lastReading: Date.parse("2026-11-19T22:59:59.999Z") });
+            const mixed = await mount({ result: result([interval, meter("g")], { columns: [daily, gas] }) });
+            expect(Array.from(cell(mixed, 0).querySelectorAll(".what")).map((d) => d.textContent!.trim())).toEqual(["Daily energy consumption", "fleet.reading.day"]);
+            expect(Array.from(cell(mixed, 1).querySelectorAll(".what")).map((d) => d.textContent!.trim())).toEqual(["Volume"]);
+
+            const single = await mount({ result: result([interval], { columns: [daily] }) });
+            expect(Array.from(cell(single).querySelectorAll(".what")).map((d) => d.textContent!.trim())).toEqual(["fleet.reading.day"]);
+        });
+
         it("puts a single register in the header instead of under every value", async () => {
             const element = await mount({ result: result([meter("g")], { columns: [gas] }) });
             expect($$(element, "thead th").some((th) => th.textContent!.includes("Volume"))).toBe(true);

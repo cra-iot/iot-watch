@@ -10,7 +10,7 @@ import "@openremote/or-icon";
 import type { FleetQueryResult, FleetRow } from "model";
 import {
     allColumns, cellValue, DEFAULT_HIDDEN, DEVICE_DETAILS, EM_DASH, identityLine, offeredColumns, primaryRegisters,
-    readingLabel, readingValue, selectedRegisters, visibleColumns, type FleetColumn, type HideKey,
+    readingDay, readingLabel, readingValue, selectedRegisters, visibleColumns, type FleetColumn, type HideKey,
 } from "./fleet-columns";
 import { GROUP_OPTIONS, groupInfo, isStale, relativeAge, rowStatus, segmentGroups, STATUS_KEYS, type RowGroup } from "./fleet-groups";
 import { PAGE_SIZES, pageItems } from "./fleet-pager";
@@ -466,12 +466,19 @@ export class OrFleetResults extends translateMixin(i18next)(OrElement) {
         }
     }
 
-    /** The value, and below it what it is; with one register the header names it instead. */
+    /**
+     * The value, and below it what it is; with one register the header names it instead. A daily
+     * value (interval meters) also names its day, which is not the day it arrived.
+     */
     protected _renderReading(result: FleetQueryResult, row: FleetRow, column: FleetColumn): TemplateResult | string {
         const value = readingValue(row, result, formatUnits);
+        if (value === EM_DASH) { return value; }
         const label = column.register ? undefined : readingLabel(row, result);
-        if (value === EM_DASH || !label) { return value; }
-        return html`<div>${value}</div><div class="what">${label}</div>`;
+        const day = readingDay(row, i18next.language || "en");
+        if (!label && !day) { return value; }
+        return html`<div>${value}</div>${label ? html`<div class="what">${label}</div>` : nothing}${day
+            ? html`<div class="what">${translate("fleet.reading.day", { date: day, interpolation: { escapeValue: false } })}</div>`
+            : nothing}`;
     }
 
     /** Mixed types: which register each type's Reading shows, as the header's tooltip. */

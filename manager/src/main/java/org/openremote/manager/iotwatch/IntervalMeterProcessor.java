@@ -11,12 +11,19 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.LongSupplier;
 
 /**
  * Processes one interval meter message: stores every 15-minute interval as a data point, recomputes the
  * daily energy sum and interval count of each Prague day the message touches from storage, and returns
  * at most one attribute event per attribute carrying the newest value. Values are stored as received,
  * without unit conversion. Only attributes listed in the target names (those the asset has) are written.
+ *
+ * <p>No event is returned with a timestamp later than now: OpenRemote rewrites a future event timestamp
+ * to now and then stores a second data point at now, which would count that Prague day twice. All data
+ * points are still stored; an event carries the newest stored value whose timestamp is not in the future.
+ * In particular, the daily values of the current Prague day (stamped 1 ms before its end) are stored but
+ * not announced; an older day of the same message is announced instead.
  */
 public class IntervalMeterProcessor {
 
@@ -27,9 +34,16 @@ public class IntervalMeterProcessor {
     public static final Set<String> ATTRIBUTES = Set.of(POWER, ENERGY, DAY_SUM, DAY_COUNT);
 
     private final IntervalStore store;
+    private final LongSupplier now;
 
     public IntervalMeterProcessor(IntervalStore store) {
+        this(store, System::currentTimeMillis);
+    }
+
+    /** @param now the clock (epoch millis) that decides which values are too new to announce */
+    public IntervalMeterProcessor(IntervalStore store, LongSupplier now) {
         this.store = store;
+        this.now = now;
     }
 
     /** Stores the intervals and daily values; returns the attribute events to dispatch. */
@@ -42,19 +56,21 @@ public class IntervalMeterProcessor {
             return List.of();
         }
 
+        long nowMillis = now.getAsLong();
         List<AttributeEvent> events = new ArrayList<>();
-        storeIntervals(assetId, POWER, IntervalReadings.Interval::powerKw, intervals, targetNames, events);
-        storeIntervals(assetId, ENERGY, IntervalReadings.Interval::energyKwh, intervals, targetNames, events);
+        storeIntervals(assetId, POWER, IntervalReadings.Interval::powerKw, intervals, targetNames, nowMillis, events);
+        storeIntervals(assetId, ENERGY, IntervalReadings.Interval::energyKwh, intervals, targetNames, nowMillis,
+            events);
 
         if (targetNames.contains(ENERGY) && targetNames.contains(DAY_SUM) && targetNames.contains(DAY_COUNT)) {
-            storeDays(assetId, intervals, events);
+            storeDays(assetId, intervals, nowMillis, events);
         }
         return events;
     }
 
     private void storeIntervals(String assetId, String attribute, Function<IntervalReadings.Interval, Double> value,
                                 List<IntervalReadings.Interval> intervals, Set<String> targetNames,
-                                List<AttributeEvent> events) {
+                                long nowMillis, List<AttributeEvent> events) {
         if (!targetNames.contains(attribute)) {
             return;
         }
@@ -69,12 +85,11 @@ public class IntervalMeterProcessor {
             return;
         }
         store.upsert(assetId, attribute, points);
-        // Intervals are sorted ascending, so the last point is the newest one carrying a value.
-        ValueDatapoint<?> newest = points.get(points.size() - 1);
-        events.add(new AttributeEvent(assetId, attribute, newest.getValue(), newest.getTimestamp()));
+        announceNewest(assetId, attribute, points, nowMillis, events);
     }
 
-    private void storeDays(String assetId, List<IntervalReadings.Interval> intervals, List<AttributeEvent> events) {
+    private void storeDays(String assetId, List<IntervalReadings.Interval> intervals, long nowMillis,
+                           List<AttributeEvent> events) {
         TreeSet<LocalDate> days = new TreeSet<>();
         for (IntervalReadings.Interval interval : intervals) {
             if (interval.energyKwh() != null) {
@@ -95,9 +110,22 @@ public class IntervalMeterProcessor {
         store.upsert(assetId, DAY_SUM, sums);
         store.upsert(assetId, DAY_COUNT, counts);
 
-        ValueDatapoint<?> newestSum = sums.get(sums.size() - 1);
-        ValueDatapoint<?> newestCount = counts.get(counts.size() - 1);
-        events.add(new AttributeEvent(assetId, DAY_SUM, newestSum.getValue(), newestSum.getTimestamp()));
-        events.add(new AttributeEvent(assetId, DAY_COUNT, newestCount.getValue(), newestCount.getTimestamp()));
+        announceNewest(assetId, DAY_SUM, sums, nowMillis, events);
+        announceNewest(assetId, DAY_COUNT, counts, nowMillis, events);
+    }
+
+    /**
+     * Adds an event for the newest point (points ascending by timestamp) not later than now; none when
+     * every point is in the future.
+     */
+    private static void announceNewest(String assetId, String attribute, List<ValueDatapoint<?>> points,
+                                       long nowMillis, List<AttributeEvent> events) {
+        for (int i = points.size() - 1; i >= 0; i--) {
+            ValueDatapoint<?> point = points.get(i);
+            if (point.getTimestamp() <= nowMillis) {
+                events.add(new AttributeEvent(assetId, attribute, point.getValue(), point.getTimestamp()));
+                return;
+            }
+        }
     }
 }

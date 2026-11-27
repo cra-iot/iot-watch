@@ -14,6 +14,11 @@ describe("locales", () => {
             }
         });
 
+        it(`${lang} names the day of a daily reading`, () => {
+            const fleet = JSON.parse(readFileSync(new URL(`../../locales/${lang}/app.json`, import.meta.url), "utf-8")).fleet;
+            expect(fleet.reading?.day, "fleet.reading.day").toContain("{{date}}");
+        });
+
         it(`${lang} has every export text`, async () => {
             const app = JSON.parse(readFileSync(new URL(`../../locales/${lang}/app.json`, import.meta.url), "utf-8"));
             // Resolved by i18next itself: "period" is a text and "period.lastMonth" a flat key beside it.

@@ -15,10 +15,13 @@ class IntervalMeterProcessorTest extends Specification {
     static final Set<String> ALL = IntervalMeterProcessor.ATTRIBUTES
     static final LocalDate DAY_19 = LocalDate.parse("2026-11-19")
     static final LocalDate DAY_20 = LocalDate.parse("2026-11-20")
+    static final LocalDate DAY_21 = LocalDate.parse("2026-11-21")
     static final long MSG = Instant.parse("2026-11-21T10:00:00Z").toEpochMilli()
+    /** Fixed clock: the processor runs when the message arrives, during Prague day 2026-11-21. */
+    static final long NOW = MSG
 
     FakeIntervalStore store = new FakeIntervalStore()
-    IntervalMeterProcessor processor = new IntervalMeterProcessor(store)
+    IntervalMeterProcessor processor = new IntervalMeterProcessor(store, { NOW })
     List<String> warnings = []
 
     private static long ms(String instant) {
@@ -132,6 +135,56 @@ class IntervalMeterProcessorTest extends Specification {
         !store.has(ASSET, ENERGY)
         !store.has(ASSET, DAY_SUM)
         events*.name == [POWER]
+    }
+
+    def "the current day is stored but not announced"() {
+        when:
+        def events = process(message([["2026-11-21T08:45:00Z", 3.0d, 0.75d], ["2026-11-21T09:00:00Z", 2.0d, 0.5d]]))
+        long todayStamp = IntervalDays.dayStampMillis(DAY_21)
+
+        then:
+        todayStamp > NOW
+        store.series(ASSET, DAY_SUM) == [(todayStamp): 1.25d] as TreeMap
+        store.series(ASSET, DAY_COUNT) == [(todayStamp): 2] as TreeMap
+
+        and:
+        events*.name as Set == [POWER, ENERGY] as Set
+        events.find { it.name == ENERGY }.timestamp == ms("2026-11-21T09:00:00Z")
+    }
+
+    def "with the current day in the message the newest past day is announced"() {
+        when:
+        def events = process(message([["2026-11-20T10:00:00Z", 2.0d, 0.5d], ["2026-11-20T10:15:00Z", 2.0d, 0.25d],
+                                      ["2026-11-21T09:00:00Z", 3.0d, 1.0d]]))
+        def daySum = events.find { it.name == DAY_SUM }
+        def dayCount = events.find { it.name == DAY_COUNT }
+
+        then:
+        store.series(ASSET, DAY_SUM) == [(IntervalDays.dayStampMillis(DAY_20)): 0.75d,
+                                         (IntervalDays.dayStampMillis(DAY_21)): 1.0d] as TreeMap
+        daySum.timestamp == IntervalDays.dayStampMillis(DAY_20)
+        daySum.value.orElse(null) == 0.75d
+        dayCount.timestamp == IntervalDays.dayStampMillis(DAY_20)
+        dayCount.value.orElse(null) == 2
+        events.every { it.timestamp <= NOW }
+    }
+
+    def "an all-zero day sums to 0.0 over 96 intervals"() {
+        given:
+        long start = IntervalDays.dayStartMillis(DAY_19)
+        def readings = (1..96).collect { i ->
+            [Instant.ofEpochMilli(start + i * 15L * 60 * 1000).toString(), 0.0d, 0.0d]
+        }
+
+        when:
+        def events = process(message(readings))
+        long stamp = IntervalDays.dayStampMillis(DAY_19)
+
+        then:
+        store.series(ASSET, DAY_SUM) == [(stamp): 0.0d] as TreeMap
+        store.series(ASSET, DAY_COUNT) == [(stamp): 96] as TreeMap
+        events.find { it.name == DAY_SUM }.value.orElse(null) == 0.0d
+        events.find { it.name == DAY_COUNT }.value.orElse(null) == 96
     }
 
     def "parse warnings reach the callback"() {

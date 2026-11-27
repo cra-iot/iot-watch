@@ -152,7 +152,8 @@
     },
     "reading": {
       "needsOneType": "Filtr stavu měřidla vyžaduje právě jeden typ assetu. Přidejte filtr type:.",
-      "perType": "Stav měřidla podle typu:"
+      "perType": "Stav měřidla podle typu:",
+      "day": "Den: {{date}}"
     },
     "search": {
       "notFound": "Nenalezeno {{missing}} z {{count}} hodnot: {{values}}"

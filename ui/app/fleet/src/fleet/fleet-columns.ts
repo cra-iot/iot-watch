@@ -195,6 +195,24 @@ export function readingLabel(row: FleetRow, result: FleetQueryResult): string | 
     return row.primaryName ? readingDescriptor(row, result)?.label ?? row.primaryName : undefined;
 }
 
+/** Asset type of the 15-minute interval meters, whose Reading is a daily sum. */
+export const INTERVAL_METER_TYPE = "ElectricityIntervalMeterAsset";
+
+/** The time zone the daily sums of interval meters are computed in. */
+export const READING_DAY_ZONE = "Europe/Prague";
+
+/**
+ * The calendar day the Reading cell's value is for, or undefined when the row's Reading is not a
+ * daily value. An interval meter's primary register is its daily consumption, stamped 1 ms before
+ * the end of its Prague day, so the date of lastReading in Prague is that day.
+ */
+export function readingDay(row: FleetRow, locale: string): string | undefined {
+    if (row.type !== INTERVAL_METER_TYPE || typeof row.lastReading !== "number" || !Number.isFinite(row.lastReading)) {
+        return undefined;
+    }
+    return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: READING_DAY_ZONE }).format(row.lastReading);
+}
+
 /** The muted second line under the meter name: serial and devEUI, whichever exist. */
 export function identityLine(row: FleetRow): string | undefined {
     const parts = [row.meterId, row.devEui]

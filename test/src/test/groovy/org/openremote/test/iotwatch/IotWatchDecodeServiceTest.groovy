@@ -147,8 +147,8 @@ class IotWatchDecodeServiceTest extends Specification {
 
     private static Map intervalMessage() {
         return [data_decoded: [readings: [
-                [measured_at: 1_700_000_000_000L, power_total: 4.0d, energy_active_interval: 1.0d],
-                [measured_at: 1_700_000_900_000L, power_total: 8.0d, energy_active_interval: 2.0d]]]]
+                [measured_at: MSG_TS - 900_000L, power_total: 4.0d, energy_active_interval: 1.0d],
+                [measured_at: MSG_TS, power_total: 8.0d, energy_active_interval: 2.0d]]]]
     }
 
     def "an interval meter message goes to the interval processor, not the reading router"() {

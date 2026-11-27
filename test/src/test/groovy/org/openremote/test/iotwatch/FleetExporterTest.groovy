@@ -481,6 +481,21 @@ class FleetExporterTest extends Specification {
         lines(out.toByteArray())[1].endsWith(",,0,96")
     }
 
+    def "an all-zero day is written as 0 kWh, not empty"() {
+        given:
+        def repository = new FakeRepository(sums: ["id1": [(LocalDate.parse("2026-11-19")): new PeriodValueRepository.PeriodSum("0", 96)]])
+        def intervalExporter = new FleetExporter(repository, 1_000_000, 2)
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", FleetExportReport.DAILY, "2026-11-19", "2026-11-19"),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "I")]], false, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        intervalExporter.write(plan, out)
+
+        then:
+        lines(out.toByteArray())[1].endsWith(",0,96,96")
+    }
+
     def "restricted callers can export interval meters"() {
         given:
         def repository = new FakeRepository(sums: ["id1": [(LocalDate.parse("2026-11-19")): new PeriodValueRepository.PeriodSum("1.5", 96)]])

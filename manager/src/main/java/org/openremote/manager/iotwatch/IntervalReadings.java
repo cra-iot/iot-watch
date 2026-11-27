@@ -13,6 +13,9 @@ import java.util.TreeMap;
  *
  * <p>A reading with a missing, non-integral or out-of-window {@code measured_at}, or with
  * neither value numeric, is dropped and reported as a warning; the caller logs the warnings.
+ * A {@code measured_at} later than the message timestamp is dropped as well: an interval cannot
+ * end after it was delivered, and OpenRemote rewrites a future event timestamp to now, which
+ * would store a second data point in the same Prague day and count that day twice.
  * For a repeated {@code measured_at} the later reading in the list wins.
  */
 public final class IntervalReadings {
@@ -65,7 +68,10 @@ public final class IntervalReadings {
         return new Parsed(List.copyOf(byTime.values()), warnings);
     }
 
-    /** The measurement time, or {@code null} (with a warning) when absent, not integral or outside the window. */
+    /**
+     * The measurement time, or {@code null} (with a warning) when absent, not integral, outside the
+     * window or later than the message timestamp.
+     */
     private static Long measuredAt(Object raw, long messageTimestamp, List<String> warnings) {
         if (!(raw instanceof Number number)) {
             warnings.add("dropped reading with " + MEASURED_AT + " " + describe(raw)
@@ -83,6 +89,11 @@ public final class IntervalReadings {
             || value > (double) (messageTimestamp + ReadingRouter.MAX_FUTURE_SKEW_MILLIS)) {
             warnings.add("dropped reading with " + MEASURED_AT + " " + describe(raw)
                 + " outside the validity window around message timestamp " + messageTimestamp);
+            return null;
+        }
+        if (value > (double) messageTimestamp) {
+            warnings.add("dropped reading with " + MEASURED_AT + " " + describe(raw)
+                + " later than message timestamp " + messageTimestamp);
             return null;
         }
         return number.longValue();

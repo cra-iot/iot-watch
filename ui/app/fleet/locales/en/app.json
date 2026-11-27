@@ -148,7 +148,8 @@
     },
     "reading": {
       "needsOneType": "The reading filter needs exactly one asset type. Add a type: filter.",
-      "perType": "Reading per meter type:"
+      "perType": "Reading per meter type:",
+      "day": "Day: {{date}}"
     },
     "search": {
       "notFound": "{{missing}} of {{count}} values not found: {{values}}"

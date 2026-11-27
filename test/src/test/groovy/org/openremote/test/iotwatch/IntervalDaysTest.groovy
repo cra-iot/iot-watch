@@ -21,6 +21,12 @@ class IntervalDaysTest extends Specification {
         "2026-11-19T23:00:00Z" | "2026-11-19"
         "2026-11-18T23:15:00Z" | "2026-11-19"
         "2026-07-15T22:00:00Z" | "2026-07-15"
+        // spring forward: the midnight starting 29.3. (CET) ends 28.3.; the one starting 30.3. (CEST) ends 29.3.
+        "2026-03-28T23:00:00Z" | "2026-03-28"
+        "2026-03-29T22:00:00Z" | "2026-03-29"
+        // fall back: the midnight starting 25.10. (CEST) ends 24.10.; the one starting 26.10. (CET) ends 25.10.
+        "2026-10-24T22:00:00Z" | "2026-10-24"
+        "2026-10-25T23:00:00Z" | "2026-10-25"
     }
 
     def "the day stamp is 1 ms before the next Prague midnight"() {

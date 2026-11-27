@@ -67,6 +67,25 @@ class IntervalReadingsTest extends Specification {
         parsed.warnings().size() == 1
     }
 
+    def "a reading later than the message timestamp is dropped with a warning"() {
+        when:
+        def parsed = IntervalReadings.parse(message([reading(MSG + 60L * 1000)]), MSG)
+
+        then:
+        parsed.intervals().isEmpty()
+        parsed.warnings().size() == 1
+        parsed.warnings()[0].contains("later than message timestamp")
+    }
+
+    def "a reading ending at the message timestamp is kept"() {
+        when:
+        def parsed = IntervalReadings.parse(message([reading(MSG)]), MSG)
+
+        then:
+        parsed.intervals()*.at() == [MSG]
+        parsed.warnings().isEmpty()
+    }
+
     def "a non-integral measured_at is dropped"() {
         when:
         def parsed = IntervalReadings.parse(message([reading(1.5d)]), MSG)

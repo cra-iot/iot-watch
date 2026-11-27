@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-    allColumns, cellValue, DEFAULT_HIDDEN, primaryRegisters, readingLabel, EM_DASH, formatValue, identityLine, offeredColumns, parseHidden, readingValue,
+    allColumns, cellValue, DEFAULT_HIDDEN, INTERVAL_METER_TYPE, primaryRegisters, readingDay, readingLabel, EM_DASH, formatValue, identityLine, offeredColumns, parseHidden, readingValue,
     resolveHidden, selectedRegisters, serializeHidden, visibleColumns,
 } from "./fleet-columns";
 
@@ -120,6 +120,27 @@ describe("readingLabel", () => {
         expect(readingLabel({ type: "ElectricMeterAsset", primaryName: "energy" } as never, result(columns))).toBe("Energy import");
         expect(readingLabel({ type: "X", primaryName: "flow" } as never, result(columns))).toBe("flow");
         expect(readingLabel({ type: "X" } as never, result(columns))).toBeUndefined();
+    });
+});
+
+describe("readingDay", () => {
+    const at = (instant: string) => Date.parse(instant);
+    const interval = (lastReading: unknown) => ({ type: INTERVAL_METER_TYPE, lastReading }) as never;
+
+    it("is the Prague date of an interval meter's daily value", () => {
+        // Daily values are stamped 1 ms before the next Prague midnight: 2026-11-19 23:59:59.999 CET.
+        expect(readingDay(interval(at("2026-11-19T22:59:59.999Z")), "en")).toBe("Nov 19, 2026");
+        // Summer time: 2026-07-15 23:59:59.999 CEST is already 2026-07-15 21:59 UTC.
+        expect(readingDay(interval(at("2026-07-15T21:59:59.999Z")), "en")).toBe("Jul 15, 2026");
+        expect(readingDay(interval(at("2026-11-19T22:59:59.999Z")), "cs")).toBe(
+            new Intl.DateTimeFormat("cs", { dateStyle: "medium", timeZone: "Europe/Prague" }).format(at("2026-11-19T12:00:00Z")));
+    });
+
+    it("is undefined for other types and for an interval meter that never reported", () => {
+        expect(readingDay({ type: "ElectricMeterAsset", lastReading: at("2026-11-19T22:59:59.999Z") } as never, "en")).toBeUndefined();
+        expect(readingDay(interval(undefined), "en")).toBeUndefined();
+        expect(readingDay(interval(null), "en")).toBeUndefined();
+        expect(readingDay(interval(Number.NaN), "en")).toBeUndefined();
     });
 });
 
