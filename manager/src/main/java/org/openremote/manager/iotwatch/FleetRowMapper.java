@@ -74,6 +74,7 @@ public final class FleetRowMapper {
                 .orElse(null);
 
         row.lastSeen = lastSeen;
+        row.silentAfterMs = FleetColumns.silentAfter(row.type).toMillis();
 
         List<String> alarms = new ArrayList<>();
         asset.getAttributes().values().forEach(attribute -> {

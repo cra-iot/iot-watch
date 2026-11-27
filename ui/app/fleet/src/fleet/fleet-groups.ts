@@ -2,7 +2,7 @@ import type { FleetQueryResult, FleetRow } from "model";
 
 type Facet = NonNullable<NonNullable<FleetQueryResult["facets"]>["types"]>[number];
 
-/** Mirrors FleetResultAssembler.SILENT_AFTER: nothing heard for this long means "silent". */
+/** Fallback for a row without silentAfterMs; mirrors FleetResultAssembler.SILENT_AFTER (24 h). */
 export const SILENT_AFTER_MS = 24 * 60 * 60 * 1000;
 
 /** The server also groups by PARENT; the page does not offer it. */
@@ -22,9 +22,9 @@ export interface RowGroup {
 /** Row status keys in the order the UI lists them; the server's FleetResultAssembler.status values. */
 export const STATUS_KEYS = ["alarm", "silent", "ok"] as const;
 
-/** Nothing heard for SILENT_AFTER_MS, or never; true for an alarm row too, unlike rowStatus. */
+/** Nothing heard for the row's silentAfterMs (else SILENT_AFTER_MS), or never; true for an alarm row too, unlike rowStatus. */
 export function isStale(row: FleetRow, now: number): boolean {
-    return row.lastSeen == null || row.lastSeen <= now - SILENT_AFTER_MS;
+    return row.lastSeen == null || row.lastSeen <= now - (row.silentAfterMs ?? SILENT_AFTER_MS);
 }
 
 export function rowStatus(row: FleetRow, now: number): "alarm" | "silent" | "ok" {

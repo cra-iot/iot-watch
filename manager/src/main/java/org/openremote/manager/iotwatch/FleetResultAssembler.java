@@ -12,6 +12,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
+import org.openremote.model.iotwatch.FleetColumns;
 import org.openremote.model.iotwatch.FleetQuery;
 import org.openremote.model.iotwatch.FleetQueryResult;
 import org.openremote.model.iotwatch.FleetRow;
@@ -28,8 +29,8 @@ public final class FleetResultAssembler {
     public static final int DEFAULT_LIMIT = 50;
     public static final int MAX_LIMIT = 500;
 
-    /** An asset is "silent" once nothing has been heard for this long. */
-    public static final Duration SILENT_AFTER = Duration.ofHours(24);
+    /** Default silence threshold; a row carries its own in silentAfterMs. */
+    public static final Duration SILENT_AFTER = FleetColumns.DEFAULT_SILENT_AFTER;
 
     /** The status keys rows are grouped, counted and filtered (FleetQuery.status) by. */
     public static final Set<String> STATUSES = Set.of("alarm", "silent", "ok");
@@ -88,7 +89,8 @@ public final class FleetResultAssembler {
         if (row.alarms != null && !row.alarms.isEmpty()) {
             return "alarm";
         }
-        long silentThreshold = nowMillis - SILENT_AFTER.toMillis();
+        long silentAfter = row.silentAfterMs != null ? row.silentAfterMs : SILENT_AFTER.toMillis();
+        long silentThreshold = nowMillis - silentAfter;
         return row.lastSeen == null || row.lastSeen <= silentThreshold ? "silent" : "ok";
     }
 

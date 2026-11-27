@@ -32,6 +32,7 @@ class FleetColumnResolverTest extends Specification {
         "HeatMeterAsset"      | "energy_heating"
         "PassageCounterAsset"  | "period_in"
         "SoundLevelMeterAsset" | "sound_level_eq"
+        "ElectricityIntervalMeterAsset" | "energy_consumption_day"
     }
 
     def "a configuration override beats the declaration"() {

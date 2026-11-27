@@ -1,5 +1,6 @@
 package org.openremote.model.iotwatch;
 
+import java.time.Duration;
 import java.util.Collections;
 import java.util.List;
 import java.util.LinkedHashMap;
@@ -27,7 +28,24 @@ public final class FleetColumns {
         registers.put("HeatMeterAsset", "energy_heating");
         registers.put("PassageCounterAsset", "period_in");
         registers.put("SoundLevelMeterAsset", "sound_level_eq");
+        registers.put("ElectricityIntervalMeterAsset", "energy_consumption_day");
         PRIMARY_REGISTERS = Collections.unmodifiableMap(registers);
+    }
+
+    // --- Silence thresholds -------------------------------------------------------------------
+
+    /** An asset is "silent" once nothing has been heard for this long, unless its type says otherwise. */
+    public static final Duration DEFAULT_SILENT_AFTER = Duration.ofHours(24);
+
+    /**
+     * Per-type silence thresholds. Interval meters are delivered by a portal about a day late,
+     * so they are silent only after 48 hours.
+     */
+    public static final Map<String, Duration> SILENT_AFTER = Map.of(
+            "ElectricityIntervalMeterAsset", Duration.ofHours(48));
+
+    public static Duration silentAfter(String assetType) {
+        return SILENT_AFTER.getOrDefault(assetType, DEFAULT_SILENT_AFTER);
     }
 
     /** Export register groups per type: group key to the attribute it reads, in column order. */

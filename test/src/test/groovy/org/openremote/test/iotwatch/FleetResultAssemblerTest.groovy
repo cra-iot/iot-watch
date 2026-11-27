@@ -20,6 +20,27 @@ class FleetResultAssemblerTest extends Specification {
         return r
     }
 
+    def "interval meters are silent only after 48 hours"() {
+        given:
+        def interval = row("i", "I", "ElectricityIntervalMeterAsset", NOW - 30 * HOUR)
+        interval.silentAfterMs = 48 * HOUR
+        def intervalOld = row("io", "IO", "ElectricityIntervalMeterAsset", NOW - 49 * HOUR)
+        intervalOld.silentAfterMs = 48 * HOUR
+        def water = row("w", "W", "WaterMeterAsset", NOW - 30 * HOUR)
+        water.silentAfterMs = 24 * HOUR
+
+        when:
+        def result = FleetResultAssembler.assemble([interval, intervalOld, water], new FleetQuery(), NOW)
+        def status = result.facets.status.collectEntries { [it.key, it.count] }
+
+        then:
+        status == [ok: 1, silent: 2]
+        result.statusCounts.collectEntries { [it.key, it.count] } == [ok: 1, silent: 2]
+        FleetResultAssembler.groupKey(interval, FleetQuery.GroupBy.STATUS, NOW) == "ok"
+        FleetResultAssembler.groupKey(intervalOld, FleetQuery.GroupBy.STATUS, NOW) == "silent"
+        FleetResultAssembler.groupKey(water, FleetQuery.GroupBy.STATUS, NOW) == "silent"
+    }
+
     def "duplicate ids from the two text queries are collapsed once"() {
         given:
         def rows = [row("a", "A", "GasMeterAsset", NOW), row("a", "A", "GasMeterAsset", NOW),

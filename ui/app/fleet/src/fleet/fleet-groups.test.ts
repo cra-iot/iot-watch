@@ -22,6 +22,12 @@ describe("isStale", () => {
         expect(isStale(row("a", { lastSeen: undefined }) as never, NOW)).toBe(true);
         expect(isStale(row("a") as never, NOW)).toBe(false);
     });
+
+    it("uses the row's own silentAfterMs, falling back to 24 hours", () => {
+        const old = NOW - 30 * 3600_000;
+        expect(isStale(row("a", { silentAfterMs: 172800000, lastSeen: old }) as never, NOW)).toBe(false);
+        expect(isStale(row("a", { lastSeen: old }) as never, NOW)).toBe(true);
+    });
 });
 
 describe("segmentGroups", () => {

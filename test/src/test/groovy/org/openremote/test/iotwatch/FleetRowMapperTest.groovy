@@ -3,6 +3,7 @@ package org.openremote.test.iotwatch
 import org.openremote.manager.iotwatch.FleetColumnResolver
 import org.openremote.manager.iotwatch.FleetRowMapper
 import org.openremote.model.attribute.Attribute
+import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset
 import org.openremote.model.electricmeter.ElectricMeterAsset
 import org.openremote.model.gasmeter.GasMeterAsset
 import org.openremote.model.tracker.TrackerAsset
@@ -41,6 +42,16 @@ class FleetRowMapperTest extends Specification {
         row.primaryName == "currentReading"
         row.values.get("currentReading") == 142.318d
         row.lastReading == T
+    }
+
+    def "silentAfterMs is 48 hours for an interval meter and 24 hours for any other type"() {
+        given:
+        def interval = new ElectricityIntervalMeterAsset("Interval")
+        interval.setId("0123456789012345678903")
+
+        expect:
+        FleetRowMapper.map(interval, RESOLVER, [], null).silentAfterMs == 172_800_000L
+        FleetRowMapper.map(water("Byt 12"), RESOLVER, [], null).silentAfterMs == 86_400_000L
     }
 
     def "the gas primary register is volume"() {

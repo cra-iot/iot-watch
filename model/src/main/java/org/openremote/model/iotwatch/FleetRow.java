@@ -46,6 +46,8 @@ public class FleetRow {
      * Filled from a server-side lookup, because rawValue itself is hidden from restricted users.
      */
     public Long lastSeen;
+    /** How long without a message makes this row silent, in millis; set from its asset type. */
+    public Long silentAfterMs;
 
     /**
      * Names of alarm BOOLEAN attributes whose current value is true; state booleans listed in
