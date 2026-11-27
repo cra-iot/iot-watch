@@ -87,7 +87,17 @@ describe("or-fleet-export-form", () => {
         await settle(form);
         expect(form.period).toBe("last12");
         expect(last(changes)).toMatchObject({ report: "DAILY", period: "last12", from: "2025-11-01", to: "2026-10-31" });
-        expect(items(form, "or-vaadin-select.period")[2].label).toContain("(11/1/2025 – 10/31/2026)");
+        expect(items(form, "or-vaadin-select.period")[3].label).toContain("(11/1/2025 – 10/31/2026)");
+    });
+
+    it("daily this month runs to yesterday and falls back to last month on the monthly report", async () => {
+        const { form, changes } = await mount({ options: OPTIONS, report: "DAILY" as never, period: "thisMonth" });
+        expect(last(changes)).toMatchObject({ report: "DAILY", period: "thisMonth", from: "2026-11-01", to: "2026-11-11" });
+        expect(items(form, "or-vaadin-select.period")[0].label).toMatch(/thisMonth \(11\/1\/2026 – 11\/11\/2026\)$/);
+        change($(form, "or-vaadin-radio-group.report")!, "MONTHLY");
+        await settle(form);
+        expect(form.period).toBe("lastMonth");
+        expect(last(changes)).toMatchObject({ report: "MONTHLY", period: "lastMonth", from: "2026-10-01", to: "2026-10-01" });
     });
 
     it("ignores the disabled custom report", async () => {

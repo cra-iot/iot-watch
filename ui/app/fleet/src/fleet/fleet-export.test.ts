@@ -23,6 +23,11 @@ describe("periodChoices", () => {
         expect(choices[5]).toEqual({ key: "custom", from: "", to: "", disabled: false });
     });
 
+    it("offers this month only for the daily report, first", () => {
+        expect(periodChoices(DAILY, LAST_DAY, LAST_MONTH).map((c) => c.key))
+            .toEqual(["thisMonth", "lastMonth", "last3", "last12", "thisYear", "previousYear", "custom"]);
+    });
+
     it("uses first days of months for the monthly report", () => {
         const choices = periodChoices(MONTHLY, LAST_DAY, LAST_MONTH);
         expect(range(choices, "lastMonth")).toBe("2026-10-01..2026-10-01");
@@ -34,6 +39,7 @@ describe("periodChoices", () => {
 
     it("uses whole days for the daily report", () => {
         const choices = periodChoices(DAILY, LAST_DAY, LAST_MONTH);
+        expect(range(choices, "thisMonth")).toBe("2026-11-01..2026-11-11");
         expect(range(choices, "lastMonth")).toBe("2026-10-01..2026-10-31");
         expect(range(choices, "last3")).toBe("2026-08-01..2026-10-31");
         expect(range(choices, "last12")).toBe("2025-11-01..2026-10-31");
@@ -45,6 +51,14 @@ describe("periodChoices", () => {
         expect(periodChoices(MONTHLY, "2027-01-14", "2026-12").find((c) => c.key === "thisYear")!.disabled).toBe(true);
         expect(periodChoices(DAILY, "2026-12-31", "2026-12").find((c) => c.key === "thisYear")!.disabled).toBe(true);
         expect(periodChoices(DAILY, LAST_DAY, LAST_MONTH).some((c) => c.disabled)).toBe(false);
+    });
+
+    it("disables this month on its first day, when nothing of it is complete", () => {
+        expect(periodChoices(DAILY, "2026-11-30", "2026-11").find((c) => c.key === "thisMonth")!.disabled).toBe(true);
+        expect(periodChoices(DAILY, "2026-12-01", "2026-11").find((c) => c.key === "thisMonth"))
+            .toEqual({ key: "thisMonth", from: "2026-12-01", to: "2026-12-01", disabled: false });
+        expect(periodChoices(DAILY, "2026-12-31", "2026-12").find((c) => c.key === "thisMonth"))
+            .toMatchObject({ from: "2027-01-01", disabled: true });
     });
 });
 

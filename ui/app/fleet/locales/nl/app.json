@@ -129,6 +129,7 @@
       },
       "inPreparation": "In voorbereiding",
       "period": "Periode",
+      "period.thisMonth": "Deze maand tot nu toe",
       "period.lastMonth": "Vorige maand",
       "period.last3": "Laatste 3 maanden",
       "period.last12": "Laatste 12 maanden",

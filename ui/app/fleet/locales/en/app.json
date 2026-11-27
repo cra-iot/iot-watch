@@ -173,6 +173,7 @@
       },
       "inPreparation": "In preparation",
       "period": "Period",
+      "period.thisMonth": "This month so far",
       "period.lastMonth": "Last month",
       "period.last3": "Last 3 months",
       "period.last12": "Last 12 months",

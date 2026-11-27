@@ -177,6 +177,7 @@
       },
       "inPreparation": "Připravujeme",
       "period": "Období",
+      "period.thisMonth": "Tento měsíc",
       "period.lastMonth": "Minulý měsíc",
       "period.last3": "Poslední 3 měsíce",
       "period.last12": "Posledních 12 měsíců",

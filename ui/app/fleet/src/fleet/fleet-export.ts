@@ -10,7 +10,7 @@ export interface RememberedChoice {
     period?: PeriodKey;
 }
 
-export type PeriodKey = "lastMonth" | "last3" | "last12" | "thisYear" | "previousYear" | "custom";
+export type PeriodKey = "thisMonth" | "lastMonth" | "last3" | "last12" | "thisYear" | "previousYear" | "custom";
 
 /** A period to pick: from/to as yyyy-MM-dd, first days of months for the monthly report. */
 export interface PeriodChoice {
@@ -51,20 +51,24 @@ function lastOfMonth(index: number): string {
 
 /**
  * The period choices for a report, in PeriodKey order. lastDay and lastMonth come from the options
- * response: the last complete day and month. This year is disabled while none of it is complete.
+ * response: the last complete day and month. This month (daily report only, the monthly report has no
+ * finished part of it) and this year are disabled while none of them is complete.
  */
 export function periodChoices(report: FleetExportReport, lastDay: string, lastMonth: string): PeriodChoice[] {
     const monthly = report === FleetExportReport.MONTHLY;
     const last = monthIndex(lastMonth);
     const lastTo = monthly ? firstOfMonth(last) : lastDay;
     // Today is the day after lastDay, so on 1 January this year is already the new one.
-    const year = new Date(utcDay(lastDay) + DAY_MS).getUTCFullYear();
+    const today = new Date(utcDay(lastDay) + DAY_MS);
+    const year = today.getUTCFullYear();
+    const month = year * 12 + today.getUTCMonth();
     const choice = (key: PeriodKey, fromIndex: number, toIndex: number, to?: string): PeriodChoice => {
         const from = firstOfMonth(fromIndex);
         const end = to ?? (monthly ? firstOfMonth(toIndex) : lastOfMonth(toIndex));
         return { key, from, to: end, disabled: from > end || end > lastTo };
     };
     return [
+        ...(monthly ? [] : [choice("thisMonth", month, month, lastDay)]),
         choice("lastMonth", last, last),
         choice("last3", last - 2, last),
         choice("last12", last - 11, last),
