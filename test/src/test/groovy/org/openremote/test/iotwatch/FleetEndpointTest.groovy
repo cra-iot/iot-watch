@@ -63,8 +63,9 @@ class FleetEndpointTest extends Specification implements ManagerContainerTrait {
     @Shared String restrictedToken
 
     def setupSpec() {
-        port = findEphemeralPort()
-        def container = startContainer(defaultConfig(port), defaultServices())
+        def container = startContainer(defaultConfig(findEphemeralPort()), defaultServices())
+        // A running container whose config differs only in the port is reused on its own port.
+        port = getServerPort()
         def identityProvider = container.getService(ManagerIdentityService).getIdentityProvider()
         def assetStorageService = container.getService(AssetStorageService)
 
