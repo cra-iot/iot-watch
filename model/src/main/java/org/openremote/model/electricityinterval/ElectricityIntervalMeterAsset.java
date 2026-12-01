@@ -15,10 +15,11 @@ import org.openremote.model.value.ValueDescriptor;
 import org.openremote.model.value.ValueType;
 
 /**
- * Electricity meter fed by 15-minute interval data from the distributor portal.
+ * Electricity meter fed by interval data from the distributor portal (15 minutes unless
+ * interval_minutes says otherwise).
  *
  * The data is scraped from the distributor portal and arrives as a list of readings, one per
- * 15-minute interval. By design there is no meter state (no registers, no total): the type only
+ * interval. By design there is no meter state (no registers, no total): the type only
  * carries the interval power and energy and the daily consumption derived from them.
  *
  * devEui + rawValue are required, as on every IoT Watch type. All four measurements are required
@@ -60,6 +61,14 @@ public class ElectricityIntervalMeterAsset extends Asset<ElectricityIntervalMete
                     new MetaItem<>(MetaItemType.ACCESS_RESTRICTED_READ))
                     .withOptional(true);
 
+    // Operator-provisioned interval length in minutes (default 15, must divide 60); not READ_ONLY,
+    // not decoded.
+    public static final AttributeDescriptor<Integer> INTERVAL_MINUTES_ATTRIBUTE_DESCRIPTOR =
+            new AttributeDescriptor<>("interval_minutes", ValueType.POSITIVE_INTEGER,
+                    new MetaItem<>(MetaItemType.LABEL, "Délka intervalu [min]"),
+                    new MetaItem<>(MetaItemType.ACCESS_RESTRICTED_READ))
+                    .withOptional(true);
+
     // Operator-provisioned delivery-point identifier (EAN); shared name across every meter type.
     // Never decoded.
     public static final AttributeDescriptor<String> DELIVERY_POINT_ID_ATTRIBUTE_DESCRIPTOR =
@@ -68,11 +77,11 @@ public class ElectricityIntervalMeterAsset extends Asset<ElectricityIntervalMete
     // -- Measurements (required, see class Javadoc) ---------------------------
 
     public static final AttributeDescriptor<Double> POWER_TOTAL_ATTRIBUTE_DESCRIPTOR =
-            measurement("power_total", "Čtvrthodinový příkon", ValueType.NUMBER,
+            measurement("power_total", "Příkon za interval", ValueType.NUMBER,
                     Constants.UNITS_KILO, Constants.UNITS_WATT);
 
     public static final AttributeDescriptor<Double> ENERGY_ACTIVE_INTERVAL_ATTRIBUTE_DESCRIPTOR =
-            measurement("energy_active_interval", "Čtvrthodinová spotřeba", ValueType.NUMBER,
+            measurement("energy_active_interval", "Spotřeba za interval", ValueType.NUMBER,
                     Constants.UNITS_KILO, Constants.UNITS_WATT, Constants.UNITS_HOUR);
 
     public static final AttributeDescriptor<Double> ENERGY_CONSUMPTION_DAY_ATTRIBUTE_DESCRIPTOR =
@@ -80,7 +89,7 @@ public class ElectricityIntervalMeterAsset extends Asset<ElectricityIntervalMete
                     Constants.UNITS_KILO, Constants.UNITS_WATT, Constants.UNITS_HOUR);
 
     public static final AttributeDescriptor<Integer> INTERVAL_COUNT_DAY_ATTRIBUTE_DESCRIPTOR =
-            measurement("interval_count_day", "Počet čtvrthodin za den", ValueType.POSITIVE_INTEGER);
+            measurement("interval_count_day", "Počet intervalů za den", ValueType.POSITIVE_INTEGER);
 
     public static final AssetDescriptor<ElectricityIntervalMeterAsset> ELECTRICITY_INTERVAL_METER_ASSET_DESCRIPTOR =
             new AssetDescriptor<>("meter-electric", "7CB342", ElectricityIntervalMeterAsset.class);
@@ -113,6 +122,7 @@ public class ElectricityIntervalMeterAsset extends Asset<ElectricityIntervalMete
     public Optional<ValueType.ObjectMap> getRawValue() { return getAttributes().getValue(RAW_VALUE_ATTRIBUTE_DESCRIPTOR); }
     public Optional<String> getMeterId() { return getAttributes().getValue(METER_ID_ATTRIBUTE_DESCRIPTOR); }
     public Optional<String> getExternalId() { return getAttributes().getValue(EXTERNAL_ID_ATTRIBUTE_DESCRIPTOR); }
+    public Optional<Integer> getIntervalMinutes() { return getAttributes().getValue(INTERVAL_MINUTES_ATTRIBUTE_DESCRIPTOR); }
     public Optional<String> getDeliveryPointId() { return getAttributes().getValue(DELIVERY_POINT_ID_ATTRIBUTE_DESCRIPTOR); }
 
     public Optional<Double> getPowerTotal() { return getAttributes().getValue(POWER_TOTAL_ATTRIBUTE_DESCRIPTOR); }

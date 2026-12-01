@@ -66,10 +66,25 @@ class ElectricityIntervalMeterDescriptorTest extends Specification {
 
         where:
         descriptor                                                                | label
-        ElectricityIntervalMeterAsset.POWER_TOTAL_ATTRIBUTE_DESCRIPTOR             | "Čtvrthodinový příkon"
-        ElectricityIntervalMeterAsset.ENERGY_ACTIVE_INTERVAL_ATTRIBUTE_DESCRIPTOR  | "Čtvrthodinová spotřeba"
+        ElectricityIntervalMeterAsset.POWER_TOTAL_ATTRIBUTE_DESCRIPTOR             | "Příkon za interval"
+        ElectricityIntervalMeterAsset.ENERGY_ACTIVE_INTERVAL_ATTRIBUTE_DESCRIPTOR  | "Spotřeba za interval"
         ElectricityIntervalMeterAsset.ENERGY_CONSUMPTION_DAY_ATTRIBUTE_DESCRIPTOR  | "Denní spotřeba"
-        ElectricityIntervalMeterAsset.INTERVAL_COUNT_DAY_ATTRIBUTE_DESCRIPTOR      | "Počet čtvrthodin za den"
+        ElectricityIntervalMeterAsset.INTERVAL_COUNT_DAY_ATTRIBUTE_DESCRIPTOR      | "Počet intervalů za den"
+        ElectricityIntervalMeterAsset.INTERVAL_MINUTES_ATTRIBUTE_DESCRIPTOR       | "Délka intervalu [min]"
+    }
+
+    def "interval_minutes is an optional operator setting readable by restricted users"() {
+        given:
+        def d = ElectricityIntervalMeterAsset.INTERVAL_MINUTES_ATTRIBUTE_DESCRIPTOR
+
+        expect:
+        d.name == "interval_minutes"
+        d.type == ValueType.POSITIVE_INTEGER
+        d.optional
+        d.meta.has(MetaItemType.ACCESS_RESTRICTED_READ)
+        !d.meta.has(MetaItemType.READ_ONLY)
+        !d.meta.has(MetaItemType.STORE_DATA_POINTS)
+        !d.meta.has(MetaItemType.RULE_STATE)
     }
 
     def "asset info is registered"() {
