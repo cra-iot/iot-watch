@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GROUP_OPTIONS, groupInfo, isStale, relativeAge, rowStatus, segmentGroups } from "./fleet-groups";
+import { GROUP_OPTIONS, groupInfo, isStale, relativeAge, rowStatus, segmentGroups, silentHours, silentHoursOf } from "./fleet-groups";
 
 const NOW = 1_000_000_000_000;
 const row = (id: string, over: Record<string, unknown> = {}) =>
@@ -120,5 +120,18 @@ describe("relativeAge", () => {
         expect(relativeAge(NOW - 3 * 3600_000, NOW)).toEqual({ unit: "hour", value: 3 });
         expect(relativeAge(NOW - 72 * 3600_000, NOW)).toEqual({ unit: "day", value: 3 });
         expect(relativeAge(NOW + 60000, NOW)).toEqual({ unit: "minute", value: 0 });
+    });
+});
+
+describe("silentHours", () => {
+    it("is the row's own limit in hours, else 24", () => {
+        expect(silentHours(row("a", { silentAfterMs: 48 * 3600_000 }) as never)).toBe(48);
+        expect(silentHours(row("a") as never)).toBe(24);
+    });
+
+    it("lists the distinct limits of the shown rows in ascending order, else 24", () => {
+        const rows = [row("a"), row("b", { silentAfterMs: 48 * 3600_000 }), row("c", { silentAfterMs: 24 * 3600_000 })];
+        expect(silentHoursOf(rows as never)).toEqual([24, 48]);
+        expect(silentHoursOf([])).toEqual([24]);
     });
 });

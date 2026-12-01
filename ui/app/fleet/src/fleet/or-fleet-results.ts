@@ -12,7 +12,7 @@ import {
     allColumns, cellValue, DEFAULT_HIDDEN, DEVICE_DETAILS, EM_DASH, identityLine, offeredColumns, primaryRegisters,
     readingDay, readingLabel, readingValue, selectedRegisters, visibleColumns, type FleetColumn, type HideKey,
 } from "./fleet-columns";
-import { GROUP_OPTIONS, groupInfo, isStale, relativeAge, rowStatus, segmentGroups, STATUS_KEYS, type RowGroup } from "./fleet-groups";
+import { GROUP_OPTIONS, groupInfo, isStale, relativeAge, rowStatus, segmentGroups, silentHours, silentHoursOf, STATUS_KEYS, type RowGroup } from "./fleet-groups";
 import { PAGE_SIZES, pageItems } from "./fleet-pager";
 
 export class OrFleetRowClickEvent extends CustomEvent<{ assetId: string }> {
@@ -417,7 +417,14 @@ export class OrFleetResults extends translateMixin(i18next)(OrElement) {
     }
 
     protected _statusHint(row: FleetRow, status: string): string {
-        return status === "silent" && row.lastSeen == null ? translate("fleet.statusHint.never") : translate(`fleet.statusHint.${status}`);
+        return status === "silent" && row.lastSeen == null
+            ? translate("fleet.statusHint.never")
+            : translate(`fleet.statusHint.${status}`, { hours: String(silentHours(row)) });
+    }
+
+    /** A chip counts every meter type, so it names each silence limit among the shown rows ("24 / 48"). */
+    protected _statusChipHint(key: string, rows: FleetRow[]): string {
+        return translate(`fleet.statusHint.${key}`, { hours: silentHoursOf(rows).join(" / ") });
     }
 
     protected _renderAge(lastSeen: unknown, now: number): string {
@@ -545,7 +552,7 @@ export class OrFleetResults extends translateMixin(i18next)(OrElement) {
             <span class="statuses" role="group" aria-label=${translate("fleet.token.status")}>
                 ${STATUS_KEYS.map((key) => html`
                     <button type="button" class="status-chip ${key}" aria-pressed=${this.status.includes(key) ? "true" : "false"}
-                            title=${translate(`fleet.statusHint.${key}`)} @click=${() => this._toggleStatus(key)}>
+                            title=${this._statusChipHint(key, result.rows ?? [])} @click=${() => this._toggleStatus(key)}>
                         <span class="dot" aria-hidden="true"></span>
                         <span>${this._statusLabel(key)}</span>
                         <span class="n">${counts.get(key) ?? 0}</span>

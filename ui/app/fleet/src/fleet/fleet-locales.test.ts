@@ -14,6 +14,14 @@ describe("locales", () => {
             }
         });
 
+        it(`${lang} states the silence limit instead of a fixed number of hours`, () => {
+            const fleet = JSON.parse(readFileSync(new URL(`../../locales/${lang}/app.json`, import.meta.url), "utf-8")).fleet;
+            for (const key of ["silent", "ok"]) {
+                expect(fleet.statusHint?.[key], `fleet.statusHint.${key}`).toContain("{{hours}}");
+                expect(fleet.statusHint?.[key], `fleet.statusHint.${key}`).not.toContain("24");
+            }
+        });
+
         it(`${lang} names the day of a daily reading`, () => {
             const fleet = JSON.parse(readFileSync(new URL(`../../locales/${lang}/app.json`, import.meta.url), "utf-8")).fleet;
             expect(fleet.reading?.day, "fleet.reading.day").toContain("{{date}}");
@@ -25,6 +33,7 @@ describe("locales", () => {
             const t = i18next.createInstance();
             await t.init({ lng: lang, ns: ["app"], resources: { [lang]: { app } } });
             const keys = ["button", "title", "type", "report.monthly", "report.monthlyHint", "report.daily", "report.dailyHint",
+                "report.monthlyIntervalHint", "report.dailyIntervalHint",
                 "period", "period.thisMonth", "period.lastMonth", "period.last3", "period.last12",
                 "period.thisYear", "period.previousYear", "period.custom", "from", "to", "czechTime", "cancel", "export", "exporting", "loading",
                 "noTypes", "error.missing", "error.order", "error.future", "error.tooLong", "error.busy", "error.failed",

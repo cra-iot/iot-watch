@@ -19,6 +19,17 @@ export interface RowGroup {
     collapsed: boolean;
 }
 
+/** The row's silence limit in whole hours (silentAfterMs, else SILENT_AFTER_MS). */
+export function silentHours(row: FleetRow): number {
+    return Math.round((row.silentAfterMs ?? SILENT_AFTER_MS) / 3_600_000);
+}
+
+/** The distinct silence limits of the given rows in hours, ascending; the default limit when there are no rows. */
+export function silentHoursOf(rows: FleetRow[]): number[] {
+    const hours = [...new Set(rows.map(silentHours))].sort((a, b) => a - b);
+    return hours.length ? hours : [silentHours({} as FleetRow)];
+}
+
 /** Row status keys in the order the UI lists them; the server's FleetResultAssembler.status values. */
 export const STATUS_KEYS = ["alarm", "silent", "ok"] as const;
 

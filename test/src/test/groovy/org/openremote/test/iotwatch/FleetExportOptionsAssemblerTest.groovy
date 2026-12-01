@@ -35,6 +35,15 @@ class FleetExportOptionsAssemblerTest extends Specification {
         options.maxMonths == 24
     }
 
+    def "an interval meter type is flagged, so the dialog can describe its consumption report"() {
+        when:
+        def options = assemble([ElectricityIntervalMeterAsset: 2, WaterMeterAsset: 1])
+
+        then:
+        options.types.find { it.type == "ElectricityIntervalMeterAsset" }.intervals
+        !options.types.find { it.type == "WaterMeterAsset" }.intervals
+    }
+
     def "a group carries its label and unit"() {
         when:
         def water = assemble([WaterMeterAsset: 3]).types[0]

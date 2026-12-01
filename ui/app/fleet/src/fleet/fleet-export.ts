@@ -140,9 +140,24 @@ export function fileNameFrom(contentDisposition: string | undefined, fallback: s
     return match?.[1] ?? match?.[2] ?? fallback;
 }
 
-/** File name when the response names none. */
-export function fallbackFileName(from: string, to: string): string {
-    return `fleet-${from}_${to}.csv`;
+/**
+ * File name when the response names none (a cross-origin response hides Content-Disposition), shaped like the
+ * server's: monthly bounds as yyyy-MM, daily bounds as yyyy-MM-dd.
+ */
+export function fallbackFileName(report: FleetExportReport, from: string, to: string): string {
+    const monthly = report === FleetExportReport.MONTHLY;
+    const bound = (date: string) => (monthly ? date.slice(0, 7) : date);
+    return `fleet_${monthly ? "monthly" : "daily"}_${bound(from)}_${bound(to)}.csv`;
+}
+
+/** The report hint for the chosen type: an interval type reports consumption and interval counts, not readings. */
+export function reportHintKey(report: FleetExportReport,
+                              type: Pick<NonNullable<FleetExportOptions["types"]>[number], "type" | "intervals"> | undefined): string {
+    const monthly = report === FleetExportReport.MONTHLY;
+    if (type?.intervals) {
+        return monthly ? "report.monthlyIntervalHint" : "report.dailyIntervalHint";
+    }
+    return monthly ? "report.monthlyHint" : "report.dailyHint";
 }
 
 /** A server message in the user's language: a translation key and its options. */

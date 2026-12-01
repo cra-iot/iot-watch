@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FleetExportReport, type FleetExportOptions, type FleetQuery } from "model";
 import {
-    defaultType, fallbackFileName, fileNameFrom, periodChoices, rangeProblem, serverProblem, toExportQuery, toExportRequest,
+    defaultType, fallbackFileName, fileNameFrom, reportHintKey, periodChoices, rangeProblem, serverProblem, toExportQuery, toExportRequest,
     type PeriodChoice, type PeriodKey,
 } from "./fleet-export";
 import type { Token } from "./fleet-tokens";
@@ -147,8 +147,24 @@ describe("fileNameFrom", () => {
 });
 
 describe("fallbackFileName", () => {
-    it("is always a csv", () => {
-        expect(fallbackFileName("2026-10-01", "2026-10-31")).toBe("fleet-2026-10-01_2026-10-31.csv");
+    it("names a daily report by its days", () => {
+        expect(fallbackFileName(FleetExportReport.DAILY, "2026-10-01", "2026-10-31")).toBe("fleet_daily_2026-10-01_2026-10-31.csv");
+    });
+
+    it("names a monthly report by its months, like the server", () => {
+        expect(fallbackFileName(FleetExportReport.MONTHLY, "2026-01-01", "2026-11-01")).toBe("fleet_monthly_2026-01_2026-11.csv");
+    });
+});
+
+describe("reportHintKey", () => {
+    it("describes readings for a register type", () => {
+        expect(reportHintKey(FleetExportReport.MONTHLY, { type: "WaterMeterAsset", intervals: false })).toBe("report.monthlyHint");
+        expect(reportHintKey(FleetExportReport.DAILY, undefined)).toBe("report.dailyHint");
+    });
+
+    it("describes consumption and interval counts for an interval type", () => {
+        expect(reportHintKey(FleetExportReport.MONTHLY, { type: "ElectricityIntervalMeterAsset", intervals: true })).toBe("report.monthlyIntervalHint");
+        expect(reportHintKey(FleetExportReport.DAILY, { type: "ElectricityIntervalMeterAsset", intervals: true })).toBe("report.dailyIntervalHint");
     });
 });
 

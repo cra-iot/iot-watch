@@ -134,9 +134,9 @@
     },
     "statusHint": {
       "alarm": "Active alarm",
-      "silent": "No data for more than 24 hours",
+      "silent": "No data for more than {{hours}} hours",
       "never": "No data received yet",
-      "ok": "Data received in the last 24 hours"
+      "ok": "Data received in the last {{hours}} hours"
     },
     "pager": {
       "range": "{{from}}-{{to}} of {{total}}",
@@ -169,7 +169,9 @@
         "monthly": "Monthly readings",
         "monthlyHint": "The reading at the start and end of each month, and the consumption.",
         "daily": "Daily readings",
-        "dailyHint": "The reading at the start and end of each day, and the consumption."
+        "dailyHint": "The reading at the start and end of each day, and the consumption.",
+        "monthlyIntervalHint": "The consumption of each month, and the 15-minute intervals received and expected.",
+        "dailyIntervalHint": "The consumption of each day, and the 15-minute intervals received and expected."
       },
       "period": "Period",
       "period.thisMonth": "This month so far",

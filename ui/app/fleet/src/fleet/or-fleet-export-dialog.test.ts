@@ -262,7 +262,7 @@ describe("or-fleet-export-dialog", () => {
         api.export.mockResolvedValue({ data: new Blob(["a"]), headers: {} });
         exportButton(element).click();
         await settle(element);
-        expect(downloads).toEqual(["fleet-2026-10-01_2026-10-01.csv"]);
+        expect(downloads).toEqual(["fleet_monthly_2026-10_2026-10.csv"]);
         expect(URL.revokeObjectURL).not.toHaveBeenCalled();
         vi.advanceTimersByTime(10_000);
         expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:x");

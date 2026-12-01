@@ -24,6 +24,8 @@ public class FleetExportOptions {
         public int deviceCount;
         /** The register groups reported for this type, in column order. */
         public List<Group> groups = new ArrayList<>();
+        /** An interval type (FleetColumns.EXPORT_INTERVALS): its reports hold consumption and interval counts, no readings. */
+        public boolean intervals;
     }
 
     public int maxDays = 366;

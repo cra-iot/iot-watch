@@ -7,7 +7,7 @@ import "@openremote/or-vaadin-components/or-vaadin-select";
 import "@openremote/or-vaadin-components/or-vaadin-radio-group";
 import "@openremote/or-vaadin-components/or-vaadin-date-picker";
 import { FleetExportReport, type FleetExportOptions } from "model";
-import { defaultType, periodChoices, rangeProblem, type PeriodChoice, type PeriodKey } from "./fleet-export";
+import { defaultType, periodChoices, rangeProblem, reportHintKey, type PeriodChoice, type PeriodKey } from "./fleet-export";
 
 /** The form's current choice, resolved to a range; problem is a translation key. */
 export interface FleetExportChoice {
@@ -145,11 +145,12 @@ export class OrFleetExportForm extends translateMixin(i18next)(OrElement) {
     }
 
     protected _renderReport(): TemplateResult {
-        const card = (value: string, name: string, hint: string) => html`
+        const type = this.options?.types?.find((option) => option.type === this.assetType);
+        const card = (value: FleetExportReport, name: string) => html`
             <vaadin-radio-button value=${value} ?disabled=${this.busy}>
                 <label slot="label" class="card">
                     <span class="name">${t(name)}</span>
-                    <span class="hint">${t(hint)}</span>
+                    <span class="hint">${t(reportHintKey(value, type))}</span>
                 </label>
             </vaadin-radio-button>`;
         return html`
@@ -157,8 +158,8 @@ export class OrFleetExportForm extends translateMixin(i18next)(OrElement) {
                                    @value-changed=${(e: CustomEvent) => {
                                        if (REPORTS.includes(e.detail.value)) { this.report = e.detail.value; }
                                    }}>
-                ${card(FleetExportReport.MONTHLY, "report.monthly", "report.monthlyHint")}
-                ${card(FleetExportReport.DAILY, "report.daily", "report.dailyHint")}
+                ${card(FleetExportReport.MONTHLY, "report.monthly")}
+                ${card(FleetExportReport.DAILY, "report.daily")}
             </or-vaadin-radio-group>`;
     }
 

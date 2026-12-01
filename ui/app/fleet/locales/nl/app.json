@@ -93,9 +93,9 @@
     },
     "statusHint": {
       "alarm": "Actief alarm",
-      "silent": "Meer dan 24 uur geen gegevens",
+      "silent": "Meer dan {{hours}} uur geen gegevens",
       "never": "Nog geen gegevens ontvangen",
-      "ok": "Gegevens ontvangen in de afgelopen 24 uur"
+      "ok": "Gegevens ontvangen in de afgelopen {{hours}} uur"
     },
     "pager": {
       "range": "{{from}}-{{to}} of {{total}}",
@@ -125,7 +125,9 @@
         "monthly": "Maandelijkse meterstanden",
         "monthlyHint": "De stand aan het begin en einde van elke maand, en het verbruik.",
         "daily": "Dagelijkse meterstanden",
-        "dailyHint": "De stand aan het begin en einde van elke dag, en het verbruik."
+        "dailyHint": "De stand aan het begin en einde van elke dag, en het verbruik.",
+        "monthlyIntervalHint": "Het verbruik per maand, en de ontvangen en verwachte kwartieren.",
+        "dailyIntervalHint": "Het verbruik per dag, en de ontvangen en verwachte kwartieren."
       },
       "period": "Periode",
       "period.thisMonth": "Deze maand tot nu toe",

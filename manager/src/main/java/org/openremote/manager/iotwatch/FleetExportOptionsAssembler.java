@@ -32,6 +32,7 @@ public final class FleetExportOptionsAssembler {
             FleetExportOptions.Type type = new FleetExportOptions.Type();
             type.type = assetType;
             type.deviceCount = count == null ? 0 : count;
+            type.intervals = FleetExportRegisters.isIntervalExport(assetType);
             groups.forEach(group -> {
                 FleetExportOptions.Group option = new FleetExportOptions.Group();
                 option.key = group.key();

@@ -171,7 +171,7 @@ export class OrFleetExportDialog extends translateMixin(i18next)(OrElement) {
             const url = URL.createObjectURL(response.data as Blob);
             const link = document.createElement("a");
             link.href = url;
-            link.download = fileNameFrom(response.headers?.["content-disposition"], fallbackFileName(from, to));
+            link.download = fileNameFrom(response.headers?.["content-disposition"], fallbackFileName(report, from, to));
             document.body.appendChild(link);
             link.click();
             link.remove();
