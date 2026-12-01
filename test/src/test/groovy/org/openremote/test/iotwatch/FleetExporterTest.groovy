@@ -116,12 +116,15 @@ class FleetExporterTest extends Specification {
         return asset
     }
 
-    static ElectricityIntervalMeterAsset interval(String id, String name, boolean withSum = true) {
+    static ElectricityIntervalMeterAsset interval(String id, String name, boolean withSum = true, Integer minutes = null) {
         def asset = new ElectricityIntervalMeterAsset(name)
         asset.setId(id)
         asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR).setValue("TEST-EUI-" + id)
         if (withSum) {
             asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.ENERGY_CONSUMPTION_DAY_ATTRIBUTE_DESCRIPTOR)
+        }
+        if (minutes != null) {
+            asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.INTERVAL_MINUTES_ATTRIBUTE_DESCRIPTOR).setValue(minutes)
         }
         return asset
     }
@@ -426,7 +429,7 @@ class FleetExporterTest extends Specification {
         lines[1] == "2026-11-19,id1,I,,\"=\"\"TEST-EUI-id1\"\"\",,,358.5,93,96"
         repository.summedTypes == ["energy_consumption_day"]
         repository.queried.isEmpty()
-        loads[0][2] == ["meter_id", "devEui", "external_id", "delivery_point_id", "energy_consumption_day"]
+        loads[0][2] == ["meter_id", "devEui", "external_id", "delivery_point_id", "energy_consumption_day", "interval_minutes"]
     }
 
     def "monthly interval export expects the month's intervals"() {
@@ -444,6 +447,37 @@ class FleetExporterTest extends Specification {
         then:
         cells[0] == "2026-10"
         cells.takeRight(3) == ["11000.25", "2975", "2980"]
+    }
+
+    def "each asset's expected intervals follow its own length"() {
+        given:
+        def intervalExporter = new FleetExporter(new FakeRepository(), 1_000_000, 2)
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", FleetExportReport.DAILY, "2026-10-25", "2026-10-25"),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "A"), interval("id2", "B", true, 60), interval("id3", "C", true, 7)]],
+                false, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        intervalExporter.write(plan, out)
+        def rows = lines(out.toByteArray()).drop(1).collect { it.split(",", -1).toList() }
+
+        then:
+        rows.collect { it[1] } == ["id1", "id2", "id3"]
+        rows.collect { it.last() } == ["100", "25", "100"]
+    }
+
+    def "a monthly hourly export expects the month's hours"() {
+        given:
+        def intervalExporter = new FleetExporter(new FakeRepository(), 1_000_000, 2)
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", FleetExportReport.MONTHLY, "2026-10-01", "2026-10-01"),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "I", true, 60)]], false, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        intervalExporter.write(plan, out)
+
+        then:
+        lines(out.toByteArray())[1].split(",", -1).last() == "745"
     }
 
     def "a period without data has empty consumption and 0 received"() {

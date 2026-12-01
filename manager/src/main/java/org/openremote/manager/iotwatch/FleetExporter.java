@@ -166,6 +166,10 @@ public class FleetExporter {
 
         List<String> attributes = new ArrayList<>(FleetColumns.EXPORT_IDENTITY);
         groups.forEach(group -> attributes.add(group.attribute()));
+        FleetColumns.IntervalExport interval = FleetColumns.EXPORT_INTERVALS.get(type);
+        if (interval != null) {
+            attributes.add(interval.minutesAttribute());
+        }
         List<Asset<?>> assets = loader.load(type, ids, attributes);
         List<Asset<?>> sorted = assets == null ? List.of()
                 : assets.stream().filter(Objects::nonNull).sorted(BY_NAME_THEN_ID).toList();
@@ -268,7 +272,9 @@ public class FleetExporter {
     /**
      * The interval kind: one row per asset and period with the summed consumption, the intervals
      * received and the intervals the period has. A period without data, or an asset the caller
-     * cannot read the sum attribute of, gets empty consumption and 0 received, never 0 kWh.
+     * cannot read the sum attribute of, gets empty consumption and 0 received, never 0 kWh. The
+     * intervals a period has follow each asset's own interval length (its minutes attribute, the
+     * default when absent or invalid).
      */
     private long writeIntervals(ExportPlan plan, OutputStream out, Writer writer) throws IOException {
         FleetExportRegisters.Group group = plan.groups().get(0);
@@ -279,11 +285,7 @@ public class FleetExporter {
 
         boolean monthly = plan.period().report() == FleetExportReport.MONTHLY;
         List<LocalDate> periods = plan.period().periods();
-        Map<LocalDate, String> expected = new HashMap<>();
-        for (LocalDate start : periods) {
-            LocalDate end = monthly ? start.withDayOfMonth(start.lengthOfMonth()) : start;
-            expected.put(start, String.valueOf(IntervalDays.expectedIntervals(start, end, IntervalDays.DEFAULT_INTERVAL_MINUTES)));
-        }
+        Map<Integer, Map<LocalDate, String>> expectedByLength = new HashMap<>();
         List<Asset<?>> assets = plan.assets();
         long rows = 0;
         for (int from = 0; from < assets.size(); from += BATCH_SIZE) {
@@ -299,6 +301,8 @@ public class FleetExporter {
                 Map<LocalDate, PeriodValueRepository.PeriodSum> perPeriod =
                         asset.getAttributes().has(group.attribute())
                                 ? sums.getOrDefault(asset.getId(), Map.of()) : Map.of();
+                Map<LocalDate, String> expected = expectedByLength.computeIfAbsent(
+                        intervalMinutes(asset, export), minutes -> expectedPerPeriod(periods, monthly, minutes));
                 for (LocalDate period : periods) {
                     PeriodValueRepository.PeriodSum sum = perPeriod.get(period);
                     boolean received = sum != null && sum.received() > 0;
@@ -318,6 +322,24 @@ public class FleetExporter {
         }
         writer.flush();
         return rows;
+    }
+
+    private static int intervalMinutes(Asset<?> asset, FleetColumns.IntervalExport export) {
+        Integer configured = asset.getAttributes().get(export.minutesAttribute())
+                .flatMap(Attribute::getValue)
+                .filter(Number.class::isInstance)
+                .map(value -> ((Number) value).intValue())
+                .orElse(null);
+        return IntervalDays.effectiveMinutes(configured);
+    }
+
+    private static Map<LocalDate, String> expectedPerPeriod(List<LocalDate> periods, boolean monthly, int minutes) {
+        Map<LocalDate, String> expected = new HashMap<>();
+        for (LocalDate start : periods) {
+            LocalDate end = monthly ? start.withDayOfMonth(start.lengthOfMonth()) : start;
+            expected.put(start, String.valueOf(IntervalDays.expectedIntervals(start, end, minutes)));
+        }
+        return expected;
     }
 
     private static List<String> identity(Asset<?> asset) {
