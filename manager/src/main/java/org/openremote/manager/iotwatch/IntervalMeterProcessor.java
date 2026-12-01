@@ -49,7 +49,17 @@ public class IntervalMeterProcessor {
     /** Stores the intervals and daily values; returns the attribute events to dispatch. */
     public List<AttributeEvent> process(String assetId, Map<String, Object> message, Set<String> targetNames,
                                         long messageTimestamp, Consumer<String> warn) {
-        IntervalReadings.Parsed parsed = IntervalReadings.parse(message, messageTimestamp);
+        return process(assetId, message, targetNames, null, Set.of(), messageTimestamp, warn);
+    }
+
+    /**
+     * As {@link #process(String, Map, Set, long, Consumer)}, routing the readings by the asset's
+     * {@code external_id} selector and dropping fields a sibling sharing the devEui also claims.
+     */
+    public List<AttributeEvent> process(String assetId, Map<String, Object> message, Set<String> targetNames,
+                                        String selector, Set<String> contestedNames, long messageTimestamp,
+                                        Consumer<String> warn) {
+        IntervalReadings.Parsed parsed = IntervalReadings.parse(message, messageTimestamp, selector, contestedNames);
         parsed.warnings().forEach(warn);
         List<IntervalReadings.Interval> intervals = parsed.intervals();
         if (intervals.isEmpty()) {

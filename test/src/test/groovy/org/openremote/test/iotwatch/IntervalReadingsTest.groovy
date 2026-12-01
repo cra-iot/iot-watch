@@ -135,4 +135,68 @@ class IntervalReadingsTest extends Specification {
         then:
         parsed.intervals().size() == 1
     }
+
+    def "a reading flagged as a failed decode is dropped with a warning"() {
+        given:
+        def failed = reading(ms("2026-11-19T00:00:00Z")) + [decoded: false]
+        def notOk = reading(ms("2026-11-19T00:15:00Z")) + [ok: false]
+        def valid = reading(ms("2026-11-19T00:30:00Z"))
+
+        when:
+        def parsed = IntervalReadings.parse(message([failed, notOk, valid]), MSG)
+
+        then:
+        parsed.intervals()*.at() == [ms("2026-11-19T00:30:00Z")]
+        parsed.warnings().size() == 2
+    }
+
+    def "a reading tagged for another meter is skipped"() {
+        given:
+        def mine = reading(ms("2026-11-19T00:00:00Z")) + [external_id: "M1"]
+        def other = reading(ms("2026-11-19T00:15:00Z")) + [external_id: "M2"]
+        def untagged = reading(ms("2026-11-19T00:30:00Z"))
+
+        when:
+        def parsed = IntervalReadings.parse(message([mine, other, untagged]), MSG, "M1", [] as Set)
+
+        then:
+        parsed.intervals()*.at() == [ms("2026-11-19T00:00:00Z"), ms("2026-11-19T00:30:00Z")]
+        parsed.warnings().isEmpty()
+    }
+
+    def "a tagged reading is skipped by an asset without a selector"() {
+        when:
+        def parsed = IntervalReadings.parse(
+            message([reading(ms("2026-11-19T00:00:00Z")) + [external_id: "M1"]]), MSG, null, [] as Set)
+
+        then:
+        parsed.intervals().isEmpty()
+    }
+
+    def "contested fields are dropped from untagged readings with a warning"() {
+        given:
+        def untagged = reading(ms("2026-11-19T00:00:00Z"))
+        def tagged = reading(ms("2026-11-19T00:15:00Z")) + [external_id: "M1"]
+
+        when:
+        def parsed = IntervalReadings.parse(message([untagged, tagged]), MSG, "M1", ["power_total"] as Set)
+
+        then:
+        parsed.intervals().size() == 2
+        parsed.intervals()[0].powerKw() == null
+        parsed.intervals()[0].energyKwh() == 1.75d
+        parsed.intervals()[1].powerKw() == 7.0d
+        parsed.warnings().size() == 1
+        parsed.warnings()[0].contains("power_total")
+    }
+
+    def "an untagged reading left without values after dropping contested fields is dropped"() {
+        when:
+        def parsed = IntervalReadings.parse(message([reading(ms("2026-11-19T00:00:00Z"))]), MSG, null,
+            ["power_total", "energy_active_interval"] as Set)
+
+        then:
+        parsed.intervals().isEmpty()
+        parsed.warnings().size() == 1
+    }
 }

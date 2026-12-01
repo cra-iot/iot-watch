@@ -187,7 +187,8 @@ public class IotWatchDecodeService implements ContainerService {
         Map<String, Object> message = (Map<String, Object>) raw;
         try {
             if (cp.plan().decoder() instanceof IntervalMeterDecoder) {
-                intervalProcessor.process(event.getId(), message, cp.plan().targetNames(), event.getTimestamp(),
+                intervalProcessor.process(event.getId(), message, cp.plan().targetNames(), cp.externalId(),
+                        cp.contestedNames(), event.getTimestamp(),
                         w -> LOG.warning("IoT Watch interval decode [" + event.getId() + "]: " + w))
                     .forEach(this::dispatch);
                 return;

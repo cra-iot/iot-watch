@@ -185,4 +185,21 @@ class IotWatchDecodeServiceTest extends Specification {
         noExceptionThrown()
         service.dispatched.isEmpty()
     }
+
+    def "an interval meter message is routed by the asset's external_id selector"() {
+        given:
+        def store = new FakeIntervalStore()
+        service.intervalProcessor = new IntervalMeterProcessor(store)
+        service.planCache.put("iv1", new IotWatchDecodeService.CachedPlan("master", null,
+            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), "M1", [] as Set))
+        def message = [data_decoded: [readings: [
+                [external_id: "M1", measured_at: MSG_TS - 900_000L, power_total: 4.0d, energy_active_interval: 1.0d],
+                [external_id: "M2", measured_at: MSG_TS, power_total: 8.0d, energy_active_interval: 2.0d]]]]
+
+        when:
+        service.onRawValue(new AttributeEvent("iv1", "rawValue", message, MSG_TS))
+
+        then:
+        store.series("iv1", IntervalMeterProcessor.ENERGY).size() == 1
+    }
 }

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 /**
@@ -17,6 +18,11 @@ import java.util.TreeMap;
  * end after it was delivered, and OpenRemote rewrites a future event timestamp to now, which
  * would store a second data point in the same Prague day and count that day twice.
  * For a repeated {@code measured_at} the later reading in the list wins.
+ *
+ * <p>The same routing and failure rules as {@link ReadingRouter} apply: a reading flagged
+ * {@code decoded:false} or {@code ok:false} is dropped; a reading tagged with {@code external_id}
+ * is kept only when it equals the asset's selector; an untagged reading loses the fields a sibling
+ * asset sharing the devEui also claims ({@code contestedNames}).
  */
 public final class IntervalReadings {
 
@@ -26,6 +32,7 @@ public final class IntervalReadings {
 
     private static final String READINGS = "readings";
     private static final String MEASURED_AT = "measured_at";
+    private static final String EXTERNAL_ID = "external_id";
     private static final String POWER_TOTAL = "power_total";
     private static final String ENERGY_ACTIVE_INTERVAL = "energy_active_interval";
 
@@ -36,6 +43,15 @@ public final class IntervalReadings {
     }
 
     public static Parsed parse(Map<String, Object> message, long messageTimestamp) {
+        return parse(message, messageTimestamp, null, Set.of());
+    }
+
+    /**
+     * @param selector       the asset's {@code external_id} selector, or {@code null} when it has none
+     * @param contestedNames fields a sibling asset sharing the devEui also claims
+     */
+    public static Parsed parse(Map<String, Object> message, long messageTimestamp, String selector,
+                               Set<String> contestedNames) {
         Map<?, ?> decoded = DeviceDecoder.successfulDecodedPayload(message);
         if (decoded == null) {
             return new Parsed(List.of(), List.of());
@@ -52,12 +68,38 @@ public final class IntervalReadings {
                 warnings.add("dropped a reading that is not an object");
                 continue;
             }
+            if (DeviceDecoder.isFailedDecode(reading)) {
+                warnings.add("dropped a reading flagged as a failed decode");
+                continue;
+            }
+            Object ext = reading.get(EXTERNAL_ID);
+            if (ext != null && (selector == null || !String.valueOf(ext).equals(selector))) {
+                continue;
+            }
             Long at = measuredAt(reading.get(MEASURED_AT), messageTimestamp, warnings);
             if (at == null) {
                 continue;
             }
             Double power = reading.get(POWER_TOTAL) instanceof Number n ? n.doubleValue() : null;
             Double energy = reading.get(ENERGY_ACTIVE_INTERVAL) instanceof Number n ? n.doubleValue() : null;
+            if (ext == null && !contestedNames.isEmpty()) {
+                List<String> dropped = new ArrayList<>();
+                if (power != null && contestedNames.contains(POWER_TOTAL)) {
+                    power = null;
+                    dropped.add(POWER_TOTAL);
+                }
+                if (energy != null && contestedNames.contains(ENERGY_ACTIVE_INTERVAL)) {
+                    energy = null;
+                    dropped.add(ENERGY_ACTIVE_INTERVAL);
+                }
+                if (!dropped.isEmpty()) {
+                    warnings.add("dropped contested field(s) " + dropped + " from an untagged reading at " + at
+                        + "; set external_id to route it");
+                    if (power == null && energy == null) {
+                        continue;
+                    }
+                }
+            }
             if (power == null && energy == null) {
                 warnings.add("dropped reading at " + at + " without a numeric " + POWER_TOTAL + " or "
                     + ENERGY_ACTIVE_INTERVAL);

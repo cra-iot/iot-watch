@@ -125,7 +125,8 @@ describe("readingLabel", () => {
 
 describe("readingDay", () => {
     const at = (instant: string) => Date.parse(instant);
-    const interval = (lastReading: unknown) => ({ type: INTERVAL_METER_TYPE, lastReading }) as never;
+    const interval = (lastReading: unknown, primaryName = "energy_consumption_day") =>
+        ({ type: INTERVAL_METER_TYPE, primaryName, lastReading }) as never;
 
     it("is the Prague date of an interval meter's daily value", () => {
         // Daily values are stamped 1 ms before the next Prague midnight: 2026-11-19 23:59:59.999 CET.
@@ -141,6 +142,10 @@ describe("readingDay", () => {
         expect(readingDay(interval(undefined), "en")).toBeUndefined();
         expect(readingDay(interval(null), "en")).toBeUndefined();
         expect(readingDay(interval(Number.NaN), "en")).toBeUndefined();
+    });
+
+    it("is undefined when the primary register is overridden to a non-daily attribute", () => {
+        expect(readingDay(interval(at("2026-11-19T22:59:59.999Z"), "power_total"), "en")).toBeUndefined();
     });
 });
 
