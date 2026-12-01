@@ -11,7 +11,6 @@ vi.mock("@openremote/or-vaadin-components/or-vaadin-button", () => ({}));
 vi.mock("@openremote/or-vaadin-components/or-vaadin-select", () => ({}));
 vi.mock("@openremote/or-vaadin-components/or-vaadin-radio-group", () => ({}));
 vi.mock("@openremote/or-vaadin-components/or-vaadin-date-picker", () => ({}));
-vi.mock("@openremote/or-vaadin-components/or-vaadin-badge", () => ({}));
 
 import "./or-fleet-export-dialog";
 import type { OrFleetExportDialog } from "./or-fleet-export-dialog";

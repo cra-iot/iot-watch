@@ -123,11 +123,8 @@
         "monthly": "Maandelijkse meterstanden",
         "monthlyHint": "De stand aan het begin en einde van elke maand, en het verbruik.",
         "daily": "Dagelijkse meterstanden",
-        "dailyHint": "De stand aan het begin en einde van elke dag, en het verbruik.",
-        "custom": "Aangepast…",
-        "customHint": "Eigen kolommen en intervallen."
+        "dailyHint": "De stand aan het begin en einde van elke dag, en het verbruik."
       },
-      "inPreparation": "In voorbereiding",
       "period": "Periode",
       "period.thisMonth": "Deze maand tot nu toe",
       "period.lastMonth": "Vorige maand",

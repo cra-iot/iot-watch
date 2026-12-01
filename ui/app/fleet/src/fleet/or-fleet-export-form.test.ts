@@ -7,7 +7,6 @@ import { i18next } from "@openremote/or-translate";
 vi.mock("@openremote/or-vaadin-components/or-vaadin-select", () => ({}));
 vi.mock("@openremote/or-vaadin-components/or-vaadin-radio-group", () => ({}));
 vi.mock("@openremote/or-vaadin-components/or-vaadin-date-picker", () => ({}));
-vi.mock("@openremote/or-vaadin-components/or-vaadin-badge", () => ({}));
 
 import "./or-fleet-export-form";
 import type { OrFleetExportForm } from "./or-fleet-export-form";
@@ -61,14 +60,11 @@ describe("or-fleet-export-form", () => {
         expect(last(changes).assetType).toBe("WaterMeterAsset");
     });
 
-    it("custom report is disabled and badged", async () => {
+    it("offers only the monthly and daily reports", async () => {
         const { form } = await mount({ options: OPTIONS });
         const buttons = $$(form, "or-vaadin-radio-group.report vaadin-radio-button");
-        expect(buttons.map((b) => b.getAttribute("value"))).toEqual(["MONTHLY", "DAILY", "custom"]);
-        const custom = $(form, "vaadin-radio-button[value=custom]")!;
-        expect(custom.hasAttribute("disabled")).toBe(true);
-        expect(custom.querySelector("or-vaadin-badge")).not.toBeNull();
-        expect(buttons[0].hasAttribute("disabled")).toBe(false);
+        expect(buttons.map((b) => b.getAttribute("value"))).toEqual(["MONTHLY", "DAILY"]);
+        expect(buttons.some((b) => b.hasAttribute("disabled"))).toBe(false);
     });
 
     it("monthly last 12 months emits the resolved range", async () => {
@@ -100,7 +96,7 @@ describe("or-fleet-export-form", () => {
         expect(last(changes)).toMatchObject({ report: "MONTHLY", period: "lastMonth", from: "2026-10-01", to: "2026-10-01" });
     });
 
-    it("ignores the disabled custom report", async () => {
+    it("ignores an unknown report", async () => {
         const { form, changes } = await mount({ options: OPTIONS });
         change($(form, "or-vaadin-radio-group.report")!, "custom");
         await settle(form);

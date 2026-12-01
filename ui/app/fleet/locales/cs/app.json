@@ -171,11 +171,8 @@
         "monthly": "Měsíční odečty",
         "monthlyHint": "Stav na začátku a na konci každého měsíce a spotřeba.",
         "daily": "Denní odečty",
-        "dailyHint": "Stav na začátku a na konci každého dne a spotřeba.",
-        "custom": "Vlastní…",
-        "customHint": "Vlastní sloupce a intervaly."
+        "dailyHint": "Stav na začátku a na konci každého dne a spotřeba."
       },
-      "inPreparation": "Připravujeme",
       "period": "Období",
       "period.thisMonth": "Tento měsíc",
       "period.lastMonth": "Minulý měsíc",

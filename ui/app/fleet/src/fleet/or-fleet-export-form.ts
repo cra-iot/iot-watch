@@ -6,7 +6,6 @@ import { i18next, translate as translateMixin } from "@openremote/or-translate";
 import "@openremote/or-vaadin-components/or-vaadin-select";
 import "@openremote/or-vaadin-components/or-vaadin-radio-group";
 import "@openremote/or-vaadin-components/or-vaadin-date-picker";
-import "@openremote/or-vaadin-components/or-vaadin-badge";
 import { FleetExportReport, type FleetExportOptions } from "model";
 import { defaultType, periodChoices, rangeProblem, type PeriodChoice, type PeriodKey } from "./fleet-export";
 
@@ -146,12 +145,10 @@ export class OrFleetExportForm extends translateMixin(i18next)(OrElement) {
     }
 
     protected _renderReport(): TemplateResult {
-        const card = (value: string, name: string, hint: string, badge = false) => html`
-            <vaadin-radio-button value=${value} ?disabled=${badge || this.busy}>
+        const card = (value: string, name: string, hint: string) => html`
+            <vaadin-radio-button value=${value} ?disabled=${this.busy}>
                 <label slot="label" class="card">
-                    <span class="name">${t(name)}${badge
-                        ? html`<or-vaadin-badge><or-translate value="app:fleet.export.inPreparation"></or-translate></or-vaadin-badge>`
-                        : nothing}</span>
+                    <span class="name">${t(name)}</span>
                     <span class="hint">${t(hint)}</span>
                 </label>
             </vaadin-radio-button>`;
@@ -162,7 +159,6 @@ export class OrFleetExportForm extends translateMixin(i18next)(OrElement) {
                                    }}>
                 ${card(FleetExportReport.MONTHLY, "report.monthly", "report.monthlyHint")}
                 ${card(FleetExportReport.DAILY, "report.daily", "report.dailyHint")}
-                ${card("custom", "report.custom", "report.customHint", true)}
             </or-vaadin-radio-group>`;
     }
 
