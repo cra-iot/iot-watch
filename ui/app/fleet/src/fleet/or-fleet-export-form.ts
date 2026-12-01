@@ -71,7 +71,7 @@ export class OrFleetExportForm extends translateMixin(i18next)(OrElement) {
             vaadin-radio-button[checked] { border-color: var(--lumo-primary-color); }
             vaadin-radio-button[disabled] { background: var(--lumo-contrast-5pct); }
             .card { display: flex; flex-direction: column; gap: 2px; }
-            .name { display: flex; align-items: center; flex-wrap: wrap; gap: var(--lumo-space-s); font-weight: 600; }
+            .name { font-weight: 600; }
             .hint { color: var(--lumo-secondary-text-color); font-size: var(--lumo-font-size-s); }
             .range { display: flex; flex-wrap: wrap; gap: var(--lumo-space-m); }
             .range > * { flex: 1 1 160px; min-width: 0; }
