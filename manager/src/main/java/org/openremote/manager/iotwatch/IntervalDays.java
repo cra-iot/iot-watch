@@ -15,7 +15,7 @@ import java.time.ZoneId;
  * to change if it turns out to be the start.
  *
  * Daily data points are stamped 1 ms before the next Prague midnight ({@link #dayStampMillis}).
- * A 15-minute day has 92, 96 or 100 intervals depending on DST.
+ * With 15-minute intervals a day has 92, 96 or 100 intervals depending on DST.
  */
 public final class IntervalDays {
 

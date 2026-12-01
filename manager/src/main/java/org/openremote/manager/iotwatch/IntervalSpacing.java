@@ -31,16 +31,18 @@ public final class IntervalSpacing {
         }
         long length = intervalMinutes * MINUTE_MILLIS;
         long smallest = Long.MAX_VALUE;
-        boolean offGrid = false;
+        Long offGridSpacing = null;
         for (int i = 1; i < intervals.size(); i++) {
             long spacing = intervals.get(i).at() - intervals.get(i - 1).at();
             smallest = Math.min(smallest, spacing);
-            if (spacing <= 0 || spacing % length != 0) {
-                offGrid = true;
+            if (offGridSpacing == null && (spacing <= 0 || spacing % length != 0)) {
+                offGridSpacing = spacing;
             }
         }
-        if (offGrid || (spacings >= MIN_SPACINGS_FOR_COARSE && smallest > length)) {
-            return Optional.of("reading spacing of " + minutes(smallest)
+        Long mismatch = offGridSpacing != null ? offGridSpacing
+            : (spacings >= MIN_SPACINGS_FOR_COARSE && smallest > length ? (Long) smallest : null);
+        if (mismatch != null) {
+            return Optional.of("reading spacing of " + minutes(mismatch)
                 + " min does not match interval_minutes " + intervalMinutes);
         }
         return Optional.empty();

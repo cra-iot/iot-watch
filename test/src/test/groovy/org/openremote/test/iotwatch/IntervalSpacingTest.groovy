@@ -53,6 +53,16 @@ class IntervalSpacingTest extends Specification {
         warning.get().contains("10 min")
     }
 
+    def "off-grid spacing names the offending spacing"() {
+        when:
+        def warning = IntervalSpacing.check(at([15, 30, 50]), 15)
+
+        then:
+        warning.isPresent()
+        warning.get().contains("20 min")
+        !warning.get().contains("spacing of 15 min")
+    }
+
     def "finer readings than configured are reported"() {
         when:
         def warning = IntervalSpacing.check(at([15, 30, 45, 60]), 60)
