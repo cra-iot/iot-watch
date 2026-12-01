@@ -195,7 +195,7 @@ export function readingLabel(row: FleetRow, result: FleetQueryResult): string | 
     return row.primaryName ? readingDescriptor(row, result)?.label ?? row.primaryName : undefined;
 }
 
-/** Asset type of the 15-minute interval meters, whose Reading is a daily sum. */
+/** Asset type of the interval meters, whose Reading is a daily sum. */
 export const INTERVAL_METER_TYPE = "ElectricityIntervalMeterAsset";
 
 /** The interval meter's daily consumption register, its default primary register. */

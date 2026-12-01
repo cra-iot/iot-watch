@@ -10,7 +10,7 @@ import java.time.ZoneId;
  *
  * An interval timestamp is the interval END, so an interval belongs to the Prague day containing
  * {@code measured_at - 1 ms}: the interval ending at Prague midnight is the last one of the day
- * that ends, the interval ending 15 minutes after midnight is the first of the next. The CEM2 API
+ * that ends, the first interval ending after midnight belongs to the next. The CEM2 API
  * documentation does not confirm end versus start; this class ({@link #dayOf}) is the single place
  * to change if it turns out to be the start.
  *
@@ -55,7 +55,10 @@ public final class IntervalDays {
         return isValidMinutes(configured) ? configured : DEFAULT_INTERVAL_MINUTES;
     }
 
-    /** Number of intervals of the given length in the Prague day (DST days are shorter or longer). */
+    /**
+     * Number of intervals of the given length in the Prague day (DST days are shorter or longer).
+     * Callers pass a valid length, e.g. from {@link #effectiveMinutes}.
+     */
     public static int expectedIntervals(LocalDate day, int intervalMinutes) {
         return (int) (Duration.ofMillis(dayEndMillis(day) - dayStartMillis(day)).toMinutes() / intervalMinutes);
     }

@@ -39,6 +39,11 @@ class IntervalSpacingTest extends Specification {
         IntervalSpacing.check(at([60, 120]), 15).isEmpty()
     }
 
+    def "two coarser spacings are not enough to report"() {
+        expect:
+        IntervalSpacing.check(at([60, 120, 180]), 15).isEmpty()
+    }
+
     def "off-grid spacing is reported"() {
         when:
         def warning = IntervalSpacing.check(at([15, 30, 40]), 15)

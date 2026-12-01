@@ -257,10 +257,12 @@ class IotWatchDecodeServiceTest extends Specification {
 
         when:
         service.onRawValue(new AttributeEvent("iv1", "rawValue", message, MSG_TS))
-        logger.removeHandler(handler)
 
         then:
         records.count { it.contains("does not match interval_minutes") } == warnings
+
+        cleanup:
+        logger.removeHandler(handler)
 
         where:
         minutes | warnings
