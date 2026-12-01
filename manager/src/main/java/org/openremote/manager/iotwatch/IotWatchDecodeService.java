@@ -12,11 +12,14 @@ import org.openremote.model.ContainerService;
 import org.openremote.model.PersistenceEvent;
 import org.openremote.model.asset.Asset;
 import org.openremote.model.asset.AssetFilter;
+import org.openremote.model.attribute.Attribute;
 import org.openremote.model.attribute.AttributeEvent;
+import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset;
 import org.openremote.model.query.AssetQuery;
 import org.openremote.model.watermeter.WaterMeterAsset;
 
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -49,6 +52,7 @@ public class IotWatchDecodeService implements ContainerService {
     protected ClientEventService clientEventService;
     protected MessageBrokerService messageBrokerService;
     protected IntervalMeterProcessor intervalProcessor;
+    protected AttributeTimestampReset timestampReset;
 
     @Override
     public void init(Container container) throws Exception {
@@ -56,8 +60,10 @@ public class IotWatchDecodeService implements ContainerService {
         assetProcessingService = container.getService(AssetProcessingService.class);
         clientEventService = container.getService(ClientEventService.class);
         messageBrokerService = container.getService(MessageBrokerService.class);
+        PersistenceService persistenceService = container.getService(PersistenceService.class);
         intervalProcessor = new IntervalMeterProcessor(new DatapointIntervalStore(
-            container.getService(AssetDatapointService.class), container.getService(PersistenceService.class)));
+            container.getService(AssetDatapointService.class), persistenceService));
+        timestampReset = new AttributeTimestampReset(persistenceService, assetStorageService);
     }
 
     @Override
@@ -97,7 +103,38 @@ public class IotWatchDecodeService implements ContainerService {
         Asset<?> asset = event.getEntity();
         switch (event.getCause()) {
             case DELETE -> removeAsset(asset.getId());
-            case CREATE, UPDATE -> cacheAsset(asset);
+            case CREATE, UPDATE -> {
+                cacheAsset(asset);
+                resetStampedNullMeasurements(asset);
+            }
+        }
+    }
+
+    /**
+     * OpenRemote stamps every attribute of a created or saved asset with the current time, even without a
+     * value, and then treats every older event as outdated, so a new interval meter (whose data always
+     * arrives with past timestamps) would keep null current values until a newer day is delivered. Resets
+     * the timestamp of the measurement attributes that still have no value but carry such a stamp. The
+     * reset publishes no persistence event; attributes already at timestamp 0 are skipped, so it cannot loop.
+     */
+    protected void resetStampedNullMeasurements(Asset<?> asset) {
+        if (!(asset instanceof ElectricityIntervalMeterAsset)) {
+            return;
+        }
+        Set<String> names = new LinkedHashSet<>();
+        for (String name : IntervalMeterProcessor.ATTRIBUTES) {
+            asset.getAttribute(name)
+                .filter(attribute -> attribute.getValue().isEmpty() && attribute.hasExplicitTimestamp())
+                .map(Attribute::getName)
+                .ifPresent(names::add);
+        }
+        if (names.isEmpty()) {
+            return;
+        }
+        try {
+            resetMeasurementTimestamps(asset.getId(), names);
+        } catch (Exception e) {
+            LOG.warning("IoT Watch timestamp reset failed [" + asset.getId() + "]: " + e.getMessage());
         }
     }
 
@@ -220,5 +257,10 @@ public class IotWatchDecodeService implements ContainerService {
 
     protected void dispatch(AttributeEvent event) {
         assetProcessingService.sendAttributeEvent(event);
+    }
+
+    protected void resetMeasurementTimestamps(String assetId, Set<String> names) {
+        int reset = timestampReset.resetNullAttributes(assetId, names);
+        LOG.fine("IoT Watch reset " + reset + " measurement timestamp(s) [" + assetId + "]");
     }
 }

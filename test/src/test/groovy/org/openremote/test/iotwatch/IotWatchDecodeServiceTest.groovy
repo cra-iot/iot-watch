@@ -6,7 +6,10 @@ import org.openremote.manager.iotwatch.IntervalMeterProcessor
 import org.openremote.manager.iotwatch.IotWatchDecodeService
 import org.openremote.manager.iotwatch.IotWatchDecodeService.CachedPlan
 import org.openremote.manager.iotwatch.SameNameDecoder
+import org.openremote.model.PersistenceEvent
+import org.openremote.model.attribute.Attribute
 import org.openremote.model.attribute.AttributeEvent
+import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset
 import org.openremote.model.util.ValueUtil
 import org.openremote.model.datapoint.ValueDatapoint
 import org.openremote.model.watermeter.WaterMeterAsset
@@ -18,7 +21,9 @@ class IotWatchDecodeServiceTest extends Specification {
 
     static class TestableService extends IotWatchDecodeService {
         List<AttributeEvent> dispatched = []
+        Map<String, Set<String>> resets = [:]
         @Override protected void dispatch(AttributeEvent event) { dispatched << event }
+        @Override protected void resetMeasurementTimestamps(String assetId, Set<String> names) { resets[assetId] = names }
         @Override protected CachedPlan loadPlan(String assetId) { return null }
     }
 
@@ -201,5 +206,73 @@ class IotWatchDecodeServiceTest extends Specification {
 
         then:
         store.series("iv1", IntervalMeterProcessor.ENERGY).size() == 1
+    }
+
+    // -- New interval meters: null measurement attributes must not make past data outdated --
+
+    static final long CREATED = 1_764_000_000_000L
+
+    private static ElectricityIntervalMeterAsset intervalMeter(Map<String, Object> values = [:], long ts = CREATED) {
+        def meter = new ElectricityIntervalMeterAsset("Interval")
+        meter.setId("iv1"); meter.setRealm("master")
+        [ElectricityIntervalMeterAsset.POWER_TOTAL_ATTRIBUTE_DESCRIPTOR,
+         ElectricityIntervalMeterAsset.ENERGY_ACTIVE_INTERVAL_ATTRIBUTE_DESCRIPTOR,
+         ElectricityIntervalMeterAsset.ENERGY_CONSUMPTION_DAY_ATTRIBUTE_DESCRIPTOR,
+         ElectricityIntervalMeterAsset.INTERVAL_COUNT_DAY_ATTRIBUTE_DESCRIPTOR,
+         ElectricityIntervalMeterAsset.RAW_VALUE_ATTRIBUTE_DESCRIPTOR,
+         ElectricityIntervalMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR].each { d ->
+            meter.getAttributes().addOrReplace(new Attribute(d, values[d.name]).setTimestamp(ts))
+        }
+        return meter
+    }
+
+    private static PersistenceEvent event(PersistenceEvent.Cause cause, def asset) {
+        new PersistenceEvent(cause, asset, null, null)
+    }
+
+    def "creating an interval meter resets the timestamps of its null measurement attributes"() {
+        when:
+        service.onAssetChange(event(PersistenceEvent.Cause.CREATE, intervalMeter()))
+
+        then:
+        service.resets["iv1"] == IntervalMeterProcessor.ATTRIBUTES
+    }
+
+    def "measurement attributes holding a value, rawValue and devEui are never reset"() {
+        when:
+        service.onAssetChange(event(PersistenceEvent.Cause.CREATE,
+            intervalMeter([power_total: 4.0d, energy_consumption_day: 12.5d, rawValue: null, devEui: "AABB"])))
+
+        then:
+        service.resets["iv1"] == [IntervalMeterProcessor.ENERGY, IntervalMeterProcessor.DAY_COUNT] as Set
+    }
+
+    def "an update that re-stamps null measurement attributes resets them again"() {
+        when: "a Manager UI save stamps every attribute without a timestamp with now"
+        service.onAssetChange(event(PersistenceEvent.Cause.UPDATE, intervalMeter()))
+
+        then:
+        service.resets["iv1"] == IntervalMeterProcessor.ATTRIBUTES
+    }
+
+    def "attributes already reset to timestamp 0 are not reset again, so the reset cannot loop"() {
+        when:
+        service.onAssetChange(event(PersistenceEvent.Cause.UPDATE, intervalMeter([:], 0L)))
+
+        then:
+        service.resets.isEmpty()
+    }
+
+    def "other asset types and deletions are not reset"() {
+        given:
+        def water = new WaterMeterAsset("W1"); water.setId("w1"); water.setRealm("master")
+        water.getAttributes().addOrReplace(new Attribute("currentReading", org.openremote.model.value.ValueType.NUMBER).setTimestamp(CREATED))
+
+        when:
+        service.onAssetChange(event(PersistenceEvent.Cause.CREATE, water))
+        service.onAssetChange(event(PersistenceEvent.Cause.DELETE, intervalMeter()))
+
+        then:
+        service.resets.isEmpty()
     }
 }
