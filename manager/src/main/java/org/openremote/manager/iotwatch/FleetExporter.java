@@ -282,7 +282,7 @@ public class FleetExporter {
         Map<LocalDate, String> expected = new HashMap<>();
         for (LocalDate start : periods) {
             LocalDate end = monthly ? start.withDayOfMonth(start.lengthOfMonth()) : start;
-            expected.put(start, String.valueOf(IntervalDays.expectedIntervals(start, end)));
+            expected.put(start, String.valueOf(IntervalDays.expectedIntervals(start, end, IntervalDays.DEFAULT_INTERVAL_MINUTES)));
         }
         List<Asset<?>> assets = plan.assets();
         long rows = 0;

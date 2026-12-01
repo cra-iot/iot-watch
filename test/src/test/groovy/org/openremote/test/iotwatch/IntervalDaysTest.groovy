@@ -46,7 +46,7 @@ class IntervalDaysTest extends Specification {
 
     def "expected intervals follow the length of the Prague day"() {
         expect:
-        IntervalDays.expectedIntervals(LocalDate.parse(day)) == count
+        IntervalDays.expectedIntervals(LocalDate.parse(day), 15) == count
 
         where:
         day          | count
@@ -57,11 +57,48 @@ class IntervalDaysTest extends Specification {
 
     def "expected intervals of a range sum its days"() {
         expect:
-        IntervalDays.expectedIntervals(LocalDate.parse(first), LocalDate.parse(last)) == count
+        IntervalDays.expectedIntervals(LocalDate.parse(first), LocalDate.parse(last), 15) == count
 
         where:
         first        | last         | count
         "2026-10-01" | "2026-10-31" | 2980
         "2026-03-01" | "2026-03-31" | 2972
+    }
+
+    def "expected intervals follow the configured length"() {
+        expect:
+        IntervalDays.expectedIntervals(LocalDate.parse(day), minutes) == count
+
+        where:
+        day          | minutes | count
+        "2026-11-19" | 60      | 24
+        "2026-03-29" | 60      | 23
+        "2026-10-25" | 60      | 25
+        "2026-11-19" | 5       | 288
+        "2026-03-29" | 30      | 46
+    }
+
+    def "a month of an hourly meter"() {
+        expect:
+        IntervalDays.expectedIntervals(LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-31"), 60) == 745
+    }
+
+    def "effective minutes fall back to 15 unless the value divides 60"() {
+        expect:
+        IntervalDays.effectiveMinutes(configured) == effective
+        IntervalDays.isValidMinutes(configured) == valid
+
+        where:
+        configured | effective | valid
+        null       | 15        | false
+        0          | 15        | false
+        -15        | 15        | false
+        7          | 15        | false
+        45         | 15        | false
+        90         | 15        | false
+        1          | 1         | true
+        5          | 5         | true
+        30         | 30        | true
+        60         | 60        | true
     }
 }

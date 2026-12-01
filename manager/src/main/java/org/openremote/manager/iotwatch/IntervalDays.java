@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 /**
- * Prague day arithmetic for 15-minute interval meters.
+ * Prague day arithmetic for interval meters (interval length configurable, default 15 minutes).
  *
  * An interval timestamp is the interval END, so an interval belongs to the Prague day containing
  * {@code measured_at - 1 ms}: the interval ending at Prague midnight is the last one of the day
@@ -15,12 +15,12 @@ import java.time.ZoneId;
  * to change if it turns out to be the start.
  *
  * Daily data points are stamped 1 ms before the next Prague midnight ({@link #dayStampMillis}).
- * A day has 92, 96 or 100 intervals depending on DST.
+ * A 15-minute day has 92, 96 or 100 intervals depending on DST.
  */
 public final class IntervalDays {
 
     public static final ZoneId ZONE = FleetExportPeriod.ZONE;
-    public static final int INTERVAL_MINUTES = 15;
+    public static final int DEFAULT_INTERVAL_MINUTES = 15;
 
     private IntervalDays() {
     }
@@ -45,14 +45,24 @@ public final class IntervalDays {
         return dayEndMillis(day) - 1;
     }
 
-    /** Number of 15-minute intervals in the Prague day: 92, 96 or 100. */
-    public static int expectedIntervals(LocalDate day) {
-        return (int) (Duration.ofMillis(dayEndMillis(day) - dayStartMillis(day)).toMinutes() / INTERVAL_MINUTES);
+    /** True when the length is positive and divides an hour evenly. */
+    public static boolean isValidMinutes(Integer minutes) {
+        return minutes != null && minutes > 0 && 60 % minutes == 0;
     }
 
-    /** Number of 15-minute intervals in the inclusive range of Prague days. */
-    public static int expectedIntervals(LocalDate firstDay, LocalDate lastDayInclusive) {
+    /** The configured length when valid, else {@link #DEFAULT_INTERVAL_MINUTES}. */
+    public static int effectiveMinutes(Integer configured) {
+        return isValidMinutes(configured) ? configured : DEFAULT_INTERVAL_MINUTES;
+    }
+
+    /** Number of intervals of the given length in the Prague day (DST days are shorter or longer). */
+    public static int expectedIntervals(LocalDate day, int intervalMinutes) {
+        return (int) (Duration.ofMillis(dayEndMillis(day) - dayStartMillis(day)).toMinutes() / intervalMinutes);
+    }
+
+    /** Number of intervals of the given length in the inclusive range of Prague days. */
+    public static int expectedIntervals(LocalDate firstDay, LocalDate lastDayInclusive, int intervalMinutes) {
         return (int) (Duration.ofMillis(dayEndMillis(lastDayInclusive) - dayStartMillis(firstDay)).toMinutes()
-            / INTERVAL_MINUTES);
+            / intervalMinutes);
     }
 }
