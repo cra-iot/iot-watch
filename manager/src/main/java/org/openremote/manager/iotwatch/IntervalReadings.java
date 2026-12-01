@@ -8,7 +8,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * Parses the {@code readings} list of an interval meter message: one 15-minute interval per
+ * Parses the {@code readings} list of an interval meter message: one interval per
  * entry, each with its end time {@code measured_at} (epoch millis), {@code power_total} (kW)
  * and {@code energy_active_interval} (kWh). No unit conversion happens here.
  *

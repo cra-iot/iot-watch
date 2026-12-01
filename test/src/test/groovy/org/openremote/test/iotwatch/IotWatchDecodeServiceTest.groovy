@@ -34,7 +34,7 @@ class IotWatchDecodeServiceTest extends Specification {
 
     private CachedPlan plan(String realm, String devEui, Set<String> targets, String externalId, Set<String> contested) {
         new IotWatchDecodeService.CachedPlan(realm, devEui,
-            new DecoderRegistry.DecodePlan(sameName, targets), externalId, contested)
+            new DecoderRegistry.DecodePlan(sameName, targets), externalId, contested, 15)
     }
 
     def "disjoint-field siblings each decode their own fields from a flat payload without external_id"() {
@@ -161,7 +161,7 @@ class IotWatchDecodeServiceTest extends Specification {
         def store = new FakeIntervalStore()
         service.intervalProcessor = new IntervalMeterProcessor(store)
         service.planCache.put("iv1", new IotWatchDecodeService.CachedPlan("master", null,
-            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), null, [] as Set))
+            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), null, [] as Set, 15))
 
         when:
         service.onRawValue(new AttributeEvent("iv1", "rawValue", intervalMessage(), MSG_TS))
@@ -181,7 +181,7 @@ class IotWatchDecodeServiceTest extends Specification {
         }
         service.intervalProcessor = new IntervalMeterProcessor(failing)
         service.planCache.put("iv1", new IotWatchDecodeService.CachedPlan("master", null,
-            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), null, [] as Set))
+            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), null, [] as Set, 15))
 
         when:
         service.onRawValue(new AttributeEvent("iv1", "rawValue", intervalMessage(), MSG_TS))
@@ -196,7 +196,7 @@ class IotWatchDecodeServiceTest extends Specification {
         def store = new FakeIntervalStore()
         service.intervalProcessor = new IntervalMeterProcessor(store)
         service.planCache.put("iv1", new IotWatchDecodeService.CachedPlan("master", null,
-            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), "M1", [] as Set))
+            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), "M1", [] as Set, 15))
         def message = [data_decoded: [readings: [
                 [external_id: "M1", measured_at: MSG_TS - 900_000L, power_total: 4.0d, energy_active_interval: 1.0d],
                 [external_id: "M2", measured_at: MSG_TS, power_total: 8.0d, energy_active_interval: 2.0d]]]]
@@ -206,6 +206,66 @@ class IotWatchDecodeServiceTest extends Specification {
 
         then:
         store.series("iv1", IntervalMeterProcessor.ENERGY).size() == 1
+    }
+
+    def "caching an asset stores its effective interval length"() {
+        given:
+        def asset = type == "interval" ? intervalMeter() : waterMeter()
+        if (configured != null) {
+            asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.INTERVAL_MINUTES_ATTRIBUTE_DESCRIPTOR)
+                .setValue(configured)
+        }
+
+        when:
+        service.cacheAsset(asset)
+
+        then:
+        service.planCache.get(asset.getId()).intervalMinutes() == expected
+
+        where:
+        type       | configured | expected
+        "interval" | 60         | 60
+        "interval" | 7          | 15
+        "interval" | null       | 15
+        "water"    | null       | 15
+    }
+
+    private static WaterMeterAsset waterMeter() {
+        def w = new WaterMeterAsset("W1"); w.setId("w1"); w.setRealm("master")
+        w.getAttributes().clear()
+        w.getAttributes().getOrCreate(WaterMeterAsset.CURRENT_READING_ATTRIBUTE_DESCRIPTOR)
+        return w
+    }
+
+    def "the cached interval length decides whether hourly readings are warned about"() {
+        given:
+        def records = []
+        def logger = java.util.logging.Logger.getLogger(IotWatchDecodeService.name)
+        def handler = new java.util.logging.Handler() {
+            @Override void publish(java.util.logging.LogRecord r) { records << r.message }
+            @Override void flush() {}
+            @Override void close() {}
+        }
+        logger.addHandler(handler)
+        service.intervalProcessor = new IntervalMeterProcessor(new FakeIntervalStore())
+        service.planCache.put("iv1", new IotWatchDecodeService.CachedPlan("master", null,
+            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), null,
+            [] as Set, minutes))
+        def message = [data_decoded: [readings: (0..3).collect { i ->
+            [measured_at: MSG_TS - (3 - i) * 3_600_000L, power_total: 4.0d, energy_active_interval: 1.0d]
+        }]]
+
+        when:
+        service.onRawValue(new AttributeEvent("iv1", "rawValue", message, MSG_TS))
+        logger.removeHandler(handler)
+
+        then:
+        records.count { it.contains("does not match interval_minutes") } == warnings
+
+        where:
+        minutes | warnings
+        60      | 0
+        15      | 1
     }
 
     // -- New interval meters: null measurement attributes must not make past data outdated --

@@ -41,7 +41,7 @@ public class IotWatchDecodeService implements ContainerService {
 
     public record CachedPlan(String realm, String devEui,
                              DecoderRegistry.DecodePlan plan, String externalId,
-                             Set<String> contestedNames) {}
+                             Set<String> contestedNames, int intervalMinutes) {}
 
     protected final DecoderRegistry registry = new DecoderRegistry();
     protected final Map<String, CachedPlan> planCache = new ConcurrentHashMap<>();
@@ -148,13 +148,30 @@ public class IotWatchDecodeService implements ContainerService {
             String externalId = asset.getAttributes()
                 .get(WaterMeterAsset.EXTERNAL_ID_ATTRIBUTE_DESCRIPTOR.getName())
                 .flatMap(a -> a.getValue(String.class)).orElse(null);
-            planCache.put(asset.getId(), new CachedPlan(realm, devEui, plan, externalId, Set.of()));
+            planCache.put(asset.getId(), new CachedPlan(realm, devEui, plan, externalId, Set.of(),
+                intervalMinutesOf(asset)));
             if (devEui != null) {
                 assetIdsByEuiKey.computeIfAbsent(key(realm, devEui), k -> ConcurrentHashMap.newKeySet())
                     .add(asset.getId());
                 recomputeContested(realm, devEui);
             }
         });
+    }
+
+    /** The interval length of an interval meter (15 for a missing or invalid setting and for other types). */
+    private static int intervalMinutesOf(Asset<?> asset) {
+        if (!(asset instanceof ElectricityIntervalMeterAsset)) {
+            return IntervalDays.DEFAULT_INTERVAL_MINUTES;
+        }
+        Object value = asset.getAttributes()
+            .get(ElectricityIntervalMeterAsset.INTERVAL_MINUTES_ATTRIBUTE_DESCRIPTOR.getName())
+            .flatMap(a -> a.getValue()).orElse(null);
+        Integer configured = value instanceof Number n ? Integer.valueOf(n.intValue()) : null;
+        if (configured != null && !IntervalDays.isValidMinutes(configured)) {
+            LOG.warning("IoT Watch interval meter [" + asset.getId() + "]: interval_minutes " + configured
+                + " does not divide 60, using " + IntervalDays.DEFAULT_INTERVAL_MINUTES);
+        }
+        return IntervalDays.effectiveMinutes(configured);
     }
 
     protected void removeAsset(String assetId) {
@@ -196,7 +213,7 @@ public class IotWatchDecodeService implements ContainerService {
                 }
             }
             planCache.put(id, new CachedPlan(cp.realm(), cp.devEui(), cp.plan(), cp.externalId(),
-                Set.copyOf(contested)));
+                Set.copyOf(contested), cp.intervalMinutes()));
         }
     }
 
@@ -225,7 +242,7 @@ public class IotWatchDecodeService implements ContainerService {
         try {
             if (cp.plan().decoder() instanceof IntervalMeterDecoder) {
                 intervalProcessor.process(event.getId(), message, cp.plan().targetNames(), cp.externalId(),
-                        cp.contestedNames(), event.getTimestamp(),
+                        cp.contestedNames(), cp.intervalMinutes(), event.getTimestamp(),
                         w -> LOG.warning("IoT Watch interval decode [" + event.getId() + "]: " + w))
                     .forEach(this::dispatch);
                 return;

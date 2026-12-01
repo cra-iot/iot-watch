@@ -195,4 +195,18 @@ class IntervalMeterProcessorTest extends Specification {
         warnings.size() == 1
         store.points.isEmpty()
     }
+
+    def "a spacing mismatch is warned but every reading is stored"() {
+        given:
+        def hourly = message([["2026-11-18T23:00:00Z", 7.0d, 1.75d], ["2026-11-19T00:00:00Z", 6.0d, 1.5d],
+                              ["2026-11-19T01:00:00Z", 4.0d, 1.0d], ["2026-11-19T02:00:00Z", 5.0d, 1.25d]])
+
+        when:
+        process(hourly)
+
+        then:
+        warnings.size() == 1
+        warnings[0].contains("60 min")
+        store.series(ASSET, ENERGY).size() == 4
+    }
 }

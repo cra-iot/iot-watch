@@ -14,7 +14,7 @@ import java.util.function.Function;
 import java.util.function.LongSupplier;
 
 /**
- * Processes one interval meter message: stores every 15-minute interval as a data point, recomputes the
+ * Processes one interval meter message: stores every interval as a data point, recomputes the
  * daily energy sum and interval count of each Prague day the message touches from storage, and returns
  * at most one attribute event per attribute carrying the newest value. Values are stored as received,
  * without unit conversion. Only attributes listed in the target names (those the asset has) are written.
@@ -49,22 +49,25 @@ public class IntervalMeterProcessor {
     /** Stores the intervals and daily values; returns the attribute events to dispatch. */
     public List<AttributeEvent> process(String assetId, Map<String, Object> message, Set<String> targetNames,
                                         long messageTimestamp, Consumer<String> warn) {
-        return process(assetId, message, targetNames, null, Set.of(), messageTimestamp, warn);
+        return process(assetId, message, targetNames, null, Set.of(), IntervalDays.DEFAULT_INTERVAL_MINUTES,
+            messageTimestamp, warn);
     }
 
     /**
      * As {@link #process(String, Map, Set, long, Consumer)}, routing the readings by the asset's
-     * {@code external_id} selector and dropping fields a sibling sharing the devEui also claims.
+     * {@code external_id} selector and dropping fields a sibling sharing the devEui also claims. Warns
+     * (without dropping any reading) when the reading spacing does not match {@code intervalMinutes}.
      */
     public List<AttributeEvent> process(String assetId, Map<String, Object> message, Set<String> targetNames,
-                                        String selector, Set<String> contestedNames, long messageTimestamp,
-                                        Consumer<String> warn) {
+                                        String selector, Set<String> contestedNames, int intervalMinutes,
+                                        long messageTimestamp, Consumer<String> warn) {
         IntervalReadings.Parsed parsed = IntervalReadings.parse(message, messageTimestamp, selector, contestedNames);
         parsed.warnings().forEach(warn);
         List<IntervalReadings.Interval> intervals = parsed.intervals();
         if (intervals.isEmpty()) {
             return List.of();
         }
+        IntervalSpacing.check(intervals, intervalMinutes).ifPresent(warn);
 
         long nowMillis = now.getAsLong();
         List<AttributeEvent> events = new ArrayList<>();
