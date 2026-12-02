@@ -10,7 +10,7 @@ import java.time.ZoneId;
  *
  * An interval timestamp is the interval END, so an interval belongs to the Prague day containing
  * {@code measured_at - 1 ms}: the interval ending at Prague midnight is the last one of the day
- * that ends, the first interval ending after midnight belongs to the next. The CEM2 API
+ * that ends, the first interval ending after midnight belongs to the next. The source's
  * documentation does not confirm end versus start; this class ({@link #dayOf}) is the single place
  * to change if it turns out to be the start.
  *

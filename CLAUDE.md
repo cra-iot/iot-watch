@@ -83,6 +83,8 @@ How to verify (all three):
 2. Re-read `AssetStorageService.merge` and `updateAttributeValue`, `AttributeEvent.isOutdated()` and `Attribute.hasExplicitTimestamp()` in the new `openremote-manager`/`openremote-model` sources jars for changes to the timestamp handling or the `asset.attributes` jsonb layout.
 3. On a local stack, create a new interval meter in the Manager UI, save it once more, post data with past `measured_at`, and check that the Fleet Reading shows the last finished day.
 
+Known limitation, not a bug to fix in IoT Watch: OpenRemote stores data point timestamps in JVM local time (`Europe/Amsterdam` in the official image), so on the autumn DST day the intervals of the repeated hour overwrite each other. That day exports e.g. 96 of 100 expected intervals and lacks their energy; the export shows it honestly as incomplete. Re-check it on an upgrade only if OpenRemote moves data points to a timezone-aware column.
+
 ## Communication
 
 Always communicate in English. All content you create — code comments, commit

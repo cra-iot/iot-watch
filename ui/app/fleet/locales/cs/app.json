@@ -4,7 +4,7 @@
     "asset": {
       "CustomAsset": "Vlastní asset",
       "ElectricMeterAsset": "Elektroměr",
-      "ElectricityIntervalMeterAsset": "Elektroměr (čtvrthodinová data)",
+      "ElectricityIntervalMeterAsset": "Elektroměr (intervalová data)",
       "GasMeterAsset": "Plynoměr",
       "HeatMeterAsset": "Měřič tepla",
       "PassageCounterAsset": "Počítadlo průchodů",
@@ -174,8 +174,8 @@
         "monthlyHint": "Stav na začátku a na konci každého měsíce a spotřeba.",
         "daily": "Denní odečty",
         "dailyHint": "Stav na začátku a na konci každého dne a spotřeba.",
-        "monthlyIntervalHint": "Spotřeba za každý měsíc a počet přijatých a očekávaných čtvrthodin.",
-        "dailyIntervalHint": "Spotřeba za každý den a počet přijatých a očekávaných čtvrthodin."
+        "monthlyIntervalHint": "Spotřeba za každý měsíc a počet přijatých a očekávaných intervalů.",
+        "dailyIntervalHint": "Spotřeba za každý den a počet přijatých a očekávaných intervalů."
       },
       "period": "Období",
       "period.thisMonth": "Tento měsíc",

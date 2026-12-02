@@ -38,7 +38,7 @@ public final class FleetColumns {
     public static final Duration DEFAULT_SILENT_AFTER = Duration.ofHours(24);
 
     /**
-     * Per-type silence thresholds. Interval meters are delivered by a portal about a day late,
+     * Per-type silence thresholds. Interval meter data is delivered about a day late,
      * so they are silent only after 48 hours.
      */
     public static final Map<String, Duration> SILENT_AFTER = Map.of(

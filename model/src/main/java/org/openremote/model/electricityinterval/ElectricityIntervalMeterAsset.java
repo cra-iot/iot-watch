@@ -15,12 +15,12 @@ import org.openremote.model.value.ValueDescriptor;
 import org.openremote.model.value.ValueType;
 
 /**
- * Electricity meter fed by interval data from the distributor portal (15 minutes unless
- * interval_minutes says otherwise).
+ * Electricity meter fed by interval data from the distribution system operator (15 minutes
+ * unless interval_minutes says otherwise).
  *
- * The data is scraped from the distributor portal and arrives as a list of readings, one per
- * interval. By design there is no meter state (no registers, no total): the type only
- * carries the interval power and energy and the daily consumption derived from them.
+ * The data arrives as a list of readings, one per interval. By design there is no meter state
+ * (no registers, no total): the type only carries the interval power and energy and the daily
+ * consumption derived from them.
  *
  * devEui + rawValue are required, as on every IoT Watch type. All four measurements are required
  * descriptors too (not optional): assets are created by hand in the Manager UI, so every new

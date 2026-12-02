@@ -116,12 +116,21 @@ class FleetExporterTest extends Specification {
         return asset
     }
 
-    static ElectricityIntervalMeterAsset interval(String id, String name, boolean withSum = true, Integer minutes = null) {
+    static ElectricityIntervalMeterAsset interval(String id, String name, boolean withSum = true, Integer minutes = null,
+                                                  Boolean withCount = null) {
         def asset = new ElectricityIntervalMeterAsset(name)
         asset.setId(id)
         asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.DEV_EUI_ATTRIBUTE_DESCRIPTOR).setValue("TEST-EUI-" + id)
         if (withSum) {
             asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.ENERGY_CONSUMPTION_DAY_ATTRIBUTE_DESCRIPTOR)
+        }
+        if (withCount == null ? withSum : withCount) {
+            asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.INTERVAL_COUNT_DAY_ATTRIBUTE_DESCRIPTOR)
+        } else {
+            asset.getAttributes().remove(ElectricityIntervalMeterAsset.INTERVAL_COUNT_DAY_ATTRIBUTE_DESCRIPTOR.getName())
+        }
+        if (!withSum) {
+            asset.getAttributes().remove(ElectricityIntervalMeterAsset.ENERGY_CONSUMPTION_DAY_ATTRIBUTE_DESCRIPTOR.getName())
         }
         if (minutes != null) {
             asset.getAttributes().getOrCreate(ElectricityIntervalMeterAsset.INTERVAL_MINUTES_ATTRIBUTE_DESCRIPTOR).setValue(minutes)
@@ -429,7 +438,7 @@ class FleetExporterTest extends Specification {
         lines[1] == "2026-11-19,id1,I,,\"=\"\"TEST-EUI-id1\"\"\",,,358.5,93,96"
         repository.summedTypes == ["energy_consumption_day"]
         repository.queried.isEmpty()
-        loads[0][2] == ["meter_id", "devEui", "external_id", "delivery_point_id", "energy_consumption_day", "interval_minutes"]
+        loads[0][2] == ["meter_id", "devEui", "external_id", "delivery_point_id", "energy_consumption_day", "interval_count_day", "interval_minutes"]
     }
 
     def "monthly interval export expects the month's intervals"() {
@@ -498,6 +507,23 @@ class FleetExporterTest extends Specification {
                 ["2026-11-20", "id1", "", "0", "96"],
                 ["2026-11-19", "id2", "", "0", "96"],
                 ["2026-11-20", "id2", "", "0", "96"]]
+    }
+
+    def "an asset whose interval count the caller cannot read gets no consumption"() {
+        given:
+        def repository = new FakeRepository(sums: ["id1": [(LocalDate.parse("2026-11-19")): new PeriodValueRepository.PeriodSum("12", 48)]])
+        def intervalExporter = new FleetExporter(repository, 1_000_000, 2)
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", FleetExportReport.DAILY, "2026-11-19", "2026-11-19"),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "A", true, null, false)]], false, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        intervalExporter.write(plan, out)
+        def cells = lines(out.toByteArray())[1].split(",", -1).toList()
+
+        then:
+        cells.takeRight(3) == ["", "0", "96"]
+        repository.summedTypes.isEmpty()
     }
 
     def "an interval sum without received intervals is not written as consumption"() {

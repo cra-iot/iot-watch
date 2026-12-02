@@ -4,7 +4,7 @@
     "asset": {
       "CustomAsset": "Aangepast asset",
       "ElectricMeterAsset": "Elektriciteitsmeter",
-      "ElectricityIntervalMeterAsset": "Elektriciteitsmeter (kwartierdata)",
+      "ElectricityIntervalMeterAsset": "Elektriciteitsmeter (intervaldata)",
       "GasMeterAsset": "Gasmeter",
       "HeatMeterAsset": "Warmtemeter",
       "PassageCounterAsset": "Doorgangsteller",
@@ -126,8 +126,8 @@
         "monthlyHint": "De stand aan het begin en einde van elke maand, en het verbruik.",
         "daily": "Dagelijkse meterstanden",
         "dailyHint": "De stand aan het begin en einde van elke dag, en het verbruik.",
-        "monthlyIntervalHint": "Het verbruik per maand, en de ontvangen en verwachte kwartieren.",
-        "dailyIntervalHint": "Het verbruik per dag, en de ontvangen en verwachte kwartieren."
+        "monthlyIntervalHint": "Het verbruik per maand, en de ontvangen en verwachte intervallen.",
+        "dailyIntervalHint": "Het verbruik per dag, en de ontvangen en verwachte intervallen."
       },
       "period": "Periode",
       "period.thisMonth": "Deze maand tot nu toe",

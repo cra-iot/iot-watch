@@ -168,6 +168,7 @@ public class FleetExporter {
         groups.forEach(group -> attributes.add(group.attribute()));
         FleetColumns.IntervalExport interval = FleetColumns.EXPORT_INTERVALS.get(type);
         if (interval != null) {
+            attributes.add(interval.countAttribute());
             attributes.add(interval.minutesAttribute());
         }
         List<Asset<?>> assets = loader.load(type, ids, attributes);
@@ -272,7 +273,7 @@ public class FleetExporter {
     /**
      * The interval kind: one row per asset and period with the summed consumption, the intervals
      * received and the intervals the period has. A period without data, or an asset the caller
-     * cannot read the sum attribute of, gets empty consumption and 0 received, never 0 kWh. The
+     * cannot read the sum or the count attribute of, gets empty consumption and 0 received, never 0 kWh. The
      * intervals a period has follow each asset's own interval length (its minutes attribute, the
      * default when absent or invalid).
      */
@@ -291,7 +292,7 @@ public class FleetExporter {
         for (int from = 0; from < assets.size(); from += BATCH_SIZE) {
             List<Asset<?>> batch = assets.subList(from, Math.min(from + BATCH_SIZE, assets.size()));
             List<String> ids = batch.stream()
-                    .filter(asset -> asset.getAttributes().has(group.attribute()))
+                    .filter(asset -> readableIntervals(asset, group, export))
                     .map(Asset::getId).distinct().toList();
             Map<String, Map<LocalDate, PeriodValueRepository.PeriodSum>> sums =
                     ids.isEmpty() ? Map.of() : repository.sumPerPeriod(ids, export, plan.period());
@@ -299,7 +300,7 @@ public class FleetExporter {
             for (Asset<?> asset : batch) {
                 List<String> identity = identity(asset);
                 Map<LocalDate, PeriodValueRepository.PeriodSum> perPeriod =
-                        asset.getAttributes().has(group.attribute())
+                        readableIntervals(asset, group, export)
                                 ? sums.getOrDefault(asset.getId(), Map.of()) : Map.of();
                 Map<LocalDate, String> expected = expectedByLength.computeIfAbsent(
                         intervalMinutes(asset, export), minutes -> expectedPerPeriod(periods, monthly, minutes));
@@ -340,6 +341,12 @@ public class FleetExporter {
             expected.put(start, String.valueOf(IntervalDays.expectedIntervals(start, end, minutes)));
         }
         return expected;
+    }
+
+    /** Whether the loaded asset carries both daily attributes, i.e. the caller may read the sum and the count. */
+    private static boolean readableIntervals(Asset<?> asset, FleetExportRegisters.Group group,
+                                             FleetColumns.IntervalExport export) {
+        return asset.getAttributes().has(group.attribute()) && asset.getAttributes().has(export.countAttribute());
     }
 
     private static List<String> identity(Asset<?> asset) {
