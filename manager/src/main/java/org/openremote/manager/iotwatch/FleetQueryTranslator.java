@@ -32,7 +32,7 @@ import org.openremote.model.query.filter.ValuePredicate;
  *
  * Same kind ORs, different kinds AND: several free-text values are ORed, and so are repeated
  * text filters on one attribute ({@link #anyOfFilters}). The free-text OR goes into SQL; the
- * attribute OR does not, because AssetStorageService (1.32.1) gives sibling attribute groups the
+ * attribute OR does not, because AssetStorageService (1.36.0) gives sibling attribute groups the
  * same jsonb_each alias, so an AND of two OR groups is invalid SQL. The caller applies
  * {@link #filterByAnyOf} to the authorized result instead.
  */
@@ -77,7 +77,7 @@ public final class FleetQueryTranslator {
     }
 
     /**
-     * True when the free-text name match cannot go into SQL. AssetStorageService (1.32.1) applies
+     * True when the free-text name match cannot go into SQL. AssetStorageService (1.36.0) applies
      * AssetQuery.names only to the first level of a recursive parent query, so combined with a
      * site the names would match the site's direct children and return everything below a
      * matching child - a name match at the wrong level.

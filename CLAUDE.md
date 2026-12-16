@@ -68,15 +68,15 @@ Container specs (`IngestEndpointTest`, `FleetEndpointTest`) run only with `OR_CO
 
 ## Version pinning
 
-The OpenRemote version (currently 1.32.1) is pinned in three places that must stay in sync when upgrading: `gradle/libs.versions.toml` (`openremote = "..."`), `@openremote/*` dependency versions in `ui/app/*/package.json`, and the `x-base` URL anchors in `profile/dev-*.yml`. The project's own version comes from git tags via the axion-release plugin (`./gradlew currentVersion`).
+The OpenRemote version (currently 1.36.0) is pinned in three places that must stay in sync when upgrading: `gradle/libs.versions.toml` (`openremote = "..."`), `@openremote/*` dependency versions in `ui/app/*/package.json`, and the `x-base` URL anchors in `profile/dev-*.yml`. The project's own version comes from git tags via the axion-release plugin (`./gradlew currentVersion`).
 
-The manager also checks the Keycloak version at startup: 1.32.x refuses to start against anything older than Keycloak 26.7.0, so the Keycloak image must be bumped alongside it (Helm charts for TEST/PROD, `openremote/keycloak:latest` locally).
+The manager also checks the Keycloak version at startup: 1.32.x and later refuse to start against anything older than Keycloak 26.7.0, so the Keycloak image must be bumped alongside it (Helm charts for TEST/PROD, `openremote/keycloak:latest` locally).
 
 ### MANDATORY on every OpenRemote upgrade: interval meter timestamp reset
 
 **`AttributeTimestampReset` depends on OpenRemote internals and must be re-verified on every new OpenRemote release before it is deployed. An upgrade must not be merged until this check passes.** Without it, a new `ElectricityIntervalMeterAsset` may silently show no current values (empty Fleet Reading, empty asset page) for one to two days, while history and exports still look correct.
 
-Why: OpenRemote stamps every attribute of a created or saved asset with the current time, even without a value, and `AttributeEvent.isOutdated()` drops every older event from the current value. Interval data always arrives with past timestamps. `IotWatchDecodeService` therefore resets the timestamp of the four value-less measurement attributes to 0 after each CREATE/UPDATE of an interval meter. `AssetStorageService.merge` cannot lower a timestamp, so the reset is a native jsonb `UPDATE asset SET attributes[...]` that mirrors `AssetStorageService.updateAttributeValue` (verified on 1.32.1 sources and the 1.34.0 runtime).
+Why: OpenRemote stamps every attribute of a created or saved asset with the current time, even without a value, and `AttributeEvent.isOutdated()` drops every older event from the current value. Interval data always arrives with past timestamps. `IotWatchDecodeService` therefore resets the timestamp of the four value-less measurement attributes to 0 after each CREATE/UPDATE of an interval meter. `AssetStorageService.merge` cannot lower a timestamp, so the reset is a native jsonb `UPDATE asset SET attributes[...]` that mirrors `AssetStorageService.updateAttributeValue` (verified on 1.32.1 sources and the 1.34.0 runtime, re-verified on 1.36.0).
 
 How to verify (all three):
 1. Run the container spec `IntervalMeterTimestampResetTest` on a throwaway stack (see "CI and testing"; CI does not run container specs). Its two "OpenRemote still ..." features check the core behaviour: if one fails, the core changed and the reset may be obsolete or need rework. The other features check the reset itself.

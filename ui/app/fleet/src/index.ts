@@ -1,5 +1,5 @@
 /*
- * IoT Watch manager app: the OpenRemote 1.32.1 manager app (ui/app/manager/src/index.ts upstream)
+ * IoT Watch manager app: the OpenRemote 1.36.0 manager app (ui/app/manager/src/index.ts upstream)
  * with the fleet page added to the main menu. It is deployed to {customAppDocroot}/manager, where
  * the manager serves it at /manager instead of the built-in app, so keep it in step with upstream
  * when upgrading OpenRemote.
@@ -24,7 +24,8 @@
 import {combineReducers, configureStore} from "@reduxjs/toolkit";
 import "@openremote/or-app";
 import themeCss from "@openremote/theme";
-import {AppConfig, appReducer, HeaderConfig, HeaderItem, OrApp, PageProvider, RealmAppConfig} from "@openremote/or-app";
+import {AppConfig, appReducer, HeaderConfig, HeaderItem, OrApp, OrAppLoading, PageProvider, RealmAppConfig} from "@openremote/or-app";
+import {Util} from "@openremote/core";
 import type {ManagerAppConfig} from "@openremote/model";
 import {
     headerItemAccount, headerItemAssets, headerItemConfiguration, headerItemExport, headerItemGatewayConnection,
@@ -48,7 +49,7 @@ import {pageProvisioningProvider} from "@openremote/manager/pages/page-provision
 import {pageConfigurationProvider} from "@openremote/manager/pages/page-configuration";
 import {pageAlarmsProvider} from "@openremote/manager/pages/page-alarms";
 import {pageGatewayTunnelProvider} from "@openremote/manager/pages/page-gateway-tunnel";
-import {pageNotificationsProvider} from "@openremote/manager/pages/page-notifications";
+import {PageNotificationsConfig, pageNotificationsProvider} from "@openremote/manager/pages/page-notifications";
 import {pageFleetProvider} from "./pages/page-fleet";
 
 declare let MANAGER_URL: string | undefined;
@@ -147,17 +148,21 @@ const managerURL =
     window.location.pathname.replace(/\/[^/]+\/?$/, "");
 const configURL = managerURL + "/api/master/configuration/manager";
 
-fetch(configURL)
-    .then<ManagerAppConfig>(async (result) => {
-        let appConfig: ManagerAppConfig;
+// Shown until the app takes over
+const loading = new OrAppLoading();
+document.body.appendChild(loading);
 
-        if (result.status === 200) {
-            appConfig = (await result.json()) as ManagerAppConfig;
-        }
+Util.retryWithBackoff<ManagerAppConfig>(async () => {
+    const result = await fetch(configURL);
 
-        return {...appConfig};
-    })
-    .then((appConfig: ManagerAppConfig) => {
+    // A reverse proxy answers with a 5xx while the manager restarts, any other status means there is no config
+    if (result.status >= 500) {
+        throw new Error("The manager app config request failed with status " + result.status);
+    }
+
+    return {...(result.status === 200 ? ((await result.json()) as ManagerAppConfig) : undefined)};
+}).then(
+    (appConfig: ManagerAppConfig) => {
         // Set locales and load path
         if (!appConfig.manager) {
             appConfig.manager = {};
@@ -180,6 +185,10 @@ fetch(configURL)
                 appConfig.manager.applyConfigToAdmin !== undefined ? appConfig.manager.applyConfigToAdmin : true;
 
             if ((!isAdmin || applyConfigToAdmin) && appConfig.pages) {
+                // The rules and notifications pages both read the notification languages each realm supports
+                const notificationConfigs = Object.fromEntries(
+                    Object.entries(appConfig.realms || {}).map(([realm, realmConfig]) => [realm, realmConfig.notifications])
+                );
                 // Replace any supplied page configs
                 pages = pages.map((pageProvider) => {
                     const config: {[p: string]: any} | undefined = appConfig.pages[pageProvider.name];
@@ -198,11 +207,17 @@ fetch(configURL)
                                 rules: {},
                             }) as PageRulesConfig;
                             if (!newConfig.rules?.notifications) {
-                                newConfig.rules.notifications = Object.fromEntries(
-                                    Object.entries(appConfig.realms).map((entry) => [entry[0], entry[1].notifications])
-                                );
+                                newConfig.rules.notifications = notificationConfigs;
                             }
                             pageProvider = pageRulesProvider(store, newConfig);
+                            break;
+                        }
+                        case "notifications": {
+                            const newConfig = (config || {}) as PageNotificationsConfig;
+                            if (!newConfig.notifications) {
+                                newConfig.notifications = notificationConfigs;
+                            }
+                            pageProvider = pageNotificationsProvider(store, newConfig);
                             break;
                         }
                         case "insights": {
@@ -291,7 +306,7 @@ fetch(configURL)
                             }
                         })
                         .catch((reason) => {
-                            console.error("Failed to initialise app: " + reason);
+                            console.error("Failed to initialize app: " + reason);
                         });
                 }
             });
@@ -307,4 +322,10 @@ fetch(configURL)
 
         // Load app
         document.body.appendChild(orApp);
-    });
+        loading.remove();
+    },
+    (reason) => {
+        console.error("Failed to load the manager app config", reason);
+        loading.failed = true;
+    }
+);

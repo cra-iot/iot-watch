@@ -1,12 +1,12 @@
 # IoT Watch
 
-IoT Watch is the CRA (České Radiokomunikace a.s.) customization of [OpenRemote](https://github.com/openremote/openremote), deployed alongside the CRA IoT Platform. It provides data visualization for CRA customers: device messages collected by the IoT Platform are delivered over its HTTP egress into this OpenRemote instance, modelled as assets, and presented in Manager UI dashboards and a custom web application. Each customer is served by a dedicated realm.
+IoT Watch is the CRA (České Radiokomunikace a.s.) customization of [OpenRemote](https://github.com/openremote/core), deployed alongside the CRA IoT Platform. It provides data visualization for CRA customers: device messages collected by the IoT Platform are delivered over its HTTP egress into this OpenRemote instance, modelled as assets, and presented in Manager UI dashboards and a custom web application. Each customer is served by a dedicated realm.
 
 > This repository is set up using the [Custom Project template](https://github.com/openremote/custom-project/). This repository uses the same standards and folder structure. More information about how to use this repository as a template to develop your own agents, services, model classes, setup tasks, tests, and new UI apps can be found in the [OpenRemote documentation](https://docs.openremote.io/docs/developer-guide/creating-a-custom-project).
 
 ## License and source publication
 
-OpenRemote is licensed under [AGPL-3.0](https://github.com/openremote/openremote/blob/master/LICENSE.txt). Because IoT Watch is offered to customers as a network service, all modifications made in this repository must be publicly available.
+OpenRemote is licensed under [AGPL-3.0](https://github.com/openremote/core/blob/main/LICENSE.txt). Because IoT Watch is offered to customers as a network service, all modifications made in this repository must be publicly available.
 
 - Public mirror: **https://github.com/cra-cz/iot-watch**
 - Everything merged to `main` on the CRA GitLab (`origin`) is published to the GitHub mirror automatically via GitLab push mirroring.
@@ -175,7 +175,7 @@ Notes:
 In the `profile` directory you can find different Docker Compose files, each serving a different purpose. To be able to use them, you'll need to download a copy of the `deploy.yml` file from the main OpenRemote repository and place it in the `openremote/profile` directory, to ensure you always have the latest version of the file:
 
 ```bash
-mkdir -p openremote/profile && curl -L https://github.com/openremote/openremote/raw/refs/heads/master/profile/deploy.yml -o openremote/profile/deploy.yml
+mkdir -p openremote/profile && curl -L https://github.com/openremote/core/raw/refs/heads/main/profile/deploy.yml -o openremote/profile/deploy.yml
 ```
 
 ### Environment variables
@@ -189,7 +189,7 @@ mkdir -p openremote/profile && curl -L https://github.com/openremote/openremote/
 | `KEYCLOAK_VERSION`   | `keycloak`            | The Keycloak version in use.                                                                                                      | 'latest' |
 | `PROXY_VERSION`      | `proxy`               | The HAProxy version in use.                                                                                                       | 'latest' |
 
-A list of all environment variables from OpenRemote can be found [here](https://github.com/openremote/openremote/blob/master/profile/deploy.yml).
+A list of all environment variables from OpenRemote can be found [here](https://github.com/openremote/core/blob/main/profile/deploy.yml).
 
 ## Deployments / environments
 

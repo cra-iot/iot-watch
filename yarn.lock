@@ -2,7 +2,7 @@
 # Manual changes might be lost - proceed with caution!
 
 __metadata:
-  version: 10
+  version: 8
   cacheKey: 10
 
 "@asamuzakjp/css-color@npm:^3.2.0":
@@ -1483,23 +1483,23 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@openremote/core@npm:1.32.1, @openremote/core@npm:~1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/core@npm:1.32.1"
+"@openremote/core@npm:1.36.0, @openremote/core@npm:~1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/core@npm:1.36.0"
   dependencies:
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/rest": "npm:1.32.1"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/rest": "npm:1.36.0"
     axios: "npm:1.20.0"
-    i18next: "npm:^26.3.6"
-    i18next-http-backend: "npm:^4.0.2"
+    i18next: "npm:^26.7.1"
+    i18next-http-backend: "npm:^4.0.4"
     keycloak-js: "npm:^25.0.1"
     lodash.transform: "npm:^4.6.0"
     moment: "npm:^2.31.0"
     platform: "npm:^1.3.6"
-    qs: "npm:^6.16.0"
+    qs: "npm:^6.16.1"
     url-search-params-polyfill: "npm:^8.1.0"
-  checksum: 10/ceb19942d4160d19040ebca9efc900614113e9b3ac3af349e4942b8381509c01c13f575e2460769e7a46b9d52de0d80c9bea82e5006d5a40c674c57272b6e68b
+  checksum: 10/f6758463e3baafe8cc73a3eb2b0172a7aae9a97b73002f1b65dc9bcc7d2f888b4ae439ff61ecbaa47437f37c622e5ddd638473091ed8803f79963b4770b8e32d
   languageName: node
   linkType: hard
 
@@ -1507,9 +1507,9 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@openremote/custom-react@workspace:ui/app/custom-react"
   dependencies:
-    "@openremote/core": "npm:~1.32.1"
-    "@openremote/model": "npm:~1.32.1"
-    "@openremote/or-mwc-components": "npm:~1.32.1"
+    "@openremote/core": "npm:~1.36.0"
+    "@openremote/model": "npm:~1.36.0"
+    "@openremote/or-mwc-components": "npm:~1.36.0"
     "@rspack/cli": "npm:^1.7.10"
     "@rspack/core": "npm:^1.7.10"
     "@types/react": "npm:^19.2.2"
@@ -1527,15 +1527,15 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@openremote/fleet@workspace:ui/app/fleet"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/manager": "npm:~1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-app": "npm:~1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    "@openremote/util": "npm:~1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/manager": "npm:~1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-app": "npm:~1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    "@openremote/util": "npm:~1.36.0"
     "@rspack/cli": "npm:^1.7.10"
     "@rspack/core": "npm:^1.7.10"
     cross-env: "npm:*"
@@ -1551,378 +1551,377 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@openremote/manager@npm:~1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/manager@npm:1.32.1"
+"@openremote/manager@npm:~1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/manager@npm:1.36.0"
   dependencies:
     "@lit/task": "npm:^1.0.3"
     "@material/data-table": "npm:^9.0.0"
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-app": "npm:1.32.1"
-    "@openremote/or-asset-tree": "npm:1.32.1"
-    "@openremote/or-asset-viewer": "npm:1.32.1"
-    "@openremote/or-attribute-picker": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-dashboard-builder": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-json-forms": "npm:1.32.1"
-    "@openremote/or-log-viewer": "npm:1.32.1"
-    "@openremote/or-map": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-rules": "npm:1.32.1"
-    "@openremote/or-services": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    "@openremote/rest": "npm:1.32.1"
-    "@openremote/theme": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-app": "npm:1.36.0"
+    "@openremote/or-asset-tree": "npm:1.36.0"
+    "@openremote/or-asset-viewer": "npm:1.36.0"
+    "@openremote/or-attribute-picker": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-dashboard-builder": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-json-forms": "npm:1.36.0"
+    "@openremote/or-log-viewer": "npm:1.36.0"
+    "@openremote/or-map": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-rules": "npm:1.36.0"
+    "@openremote/or-services": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    "@openremote/rest": "npm:1.36.0"
+    "@openremote/theme": "npm:1.36.0"
     "@reduxjs/toolkit": "npm:^2.12.0"
     lit: "npm:^3.3.1"
     maplibre-gl: "npm:~6.8.0"
     moment: "npm:^2.31.0"
-    reselect: "npm:^4.1.8"
-  checksum: 10/5a21994f40291693a963d1769f2f9316f359b8b71cc06931d5166ec816afe8ad61ec438595012d35c53c40a6dfdd91e4f1ec44caedc2dadbef503f2ab44a748c
+  checksum: 10/9f66b80420fe10bcb6146e0c4ca604998ffa80170f937f9c27b1c0d7c9d7b9bf14ec15980f1d47179fe913cb92c00d637f6cf6863befb0cb6c9c8b8208d63491
   languageName: node
   linkType: hard
 
-"@openremote/model@npm:1.32.1, @openremote/model@npm:~1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/model@npm:1.32.1"
-  checksum: 10/7f572be09e9cd1f1725a9d18cb54700b526a17180f8aed3fa0cbed250314fe5fede4118adac49386086b0afba449c7cde9ab6208425a33f37aa29ef452895c48
+"@openremote/model@npm:1.36.0, @openremote/model@npm:~1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/model@npm:1.36.0"
+  checksum: 10/69e3e4b36bdacb94c6ef68f6f93cd1e1923b24b174a123735d3b9b93c5ea0671ab621f5e76577f99b88c0e6e411ddc5e747e100dc48d2614bc0a02f90df19872
   languageName: node
   linkType: hard
 
-"@openremote/or-app@npm:1.32.1, @openremote/or-app@npm:~1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-app@npm:1.32.1"
+"@openremote/or-app@npm:1.36.0, @openremote/or-app@npm:~1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-app@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
     "@reduxjs/toolkit": "npm:^2.12.0"
     "@webcomponents/webcomponentsjs": "npm:^2.6.0"
     lit: "npm:^3.3.1"
     navigo: "npm:^8.11.1"
     pwa-helpers: "npm:^0.9.0"
-  checksum: 10/cfcd117c9a1a3c2234cd18d637eaf1e23e30b9e1bf417f90704bb4c06b74c3ccc0bbca757e7eb2481095739cfb52ad2bec3533d0371a701ab226720319655743
+  checksum: 10/cfbfd2187db91346883a2f53ed4698bc07d8defa205e8fb354d51fde8d0ef24dc50ff8ef71737ad158d8daf52b0594a3bed9f21ed502f3ca32b055a0f1aff82f
   languageName: node
   linkType: hard
 
-"@openremote/or-asset-tree@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-asset-tree@npm:1.32.1"
+"@openremote/or-asset-tree@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-asset-tree@npm:1.36.0"
   dependencies:
     "@mdi/js": "npm:^5.9.55"
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
     lit: "npm:^3.3.1"
     lodash.debounce: "npm:^4.0.8"
-    qs: "npm:^6.16.0"
-  checksum: 10/50676cab9ab4c92cab38f10bb1d14b87a087a67e8e8f19eddefb96c9ccc601952e5c9c135fd7ce35d5739a1a4b0defb1e3c2d753ff8919914b7f7d14c1d469f4
+    qs: "npm:^6.16.1"
+  checksum: 10/04dd9a3ff6e6b549b532dd7d54054c2165c8cd440fa8610a55180da498b6df5ccc508b280abc6117f2fce1e895814047b31e68cad07ac40f195a0502ad47690a
   languageName: node
   linkType: hard
 
-"@openremote/or-asset-viewer@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-asset-viewer@npm:1.32.1"
+"@openremote/or-asset-viewer@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-asset-viewer@npm:1.36.0"
   dependencies:
     "@material/data-table": "npm:^9.0.0"
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-asset-tree": "npm:1.32.1"
-    "@openremote/or-attribute-history": "npm:1.32.1"
-    "@openremote/or-attribute-input": "npm:1.32.1"
-    "@openremote/or-chart": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    i18next: "npm:^26.3.6"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-asset-tree": "npm:1.36.0"
+    "@openremote/or-attribute-history": "npm:1.36.0"
+    "@openremote/or-attribute-input": "npm:1.36.0"
+    "@openremote/or-chart": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    i18next: "npm:^26.7.1"
     lit: "npm:^3.3.1"
-  checksum: 10/66fdd86c8f9eee009138f97909cb771b42c843f1c6383834e5b1c263a9add9122f3a7d2851289a64ff276b822980ee2c668b573d6ec38ebf96984572c8cc6fae
+  checksum: 10/bead919cf1527da5f929776dfc9e5f58687fed480c092102cd1e18721cdc1b101b924e5b439f500f1a43360d2161fc018dc4246d25644a86d18f4aa45db8ce15
   languageName: node
   linkType: hard
 
-"@openremote/or-attribute-barchart@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-attribute-barchart@npm:1.32.1"
+"@openremote/or-attribute-barchart@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-attribute-barchart@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    "@openremote/rest": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    "@openremote/rest": "npm:1.36.0"
     echarts: "npm:~6.1.0"
     lit: "npm:^3.3.1"
     moment: "npm:^2.31.0"
-  checksum: 10/19dd5a771dc9b62e09b4275ff9f5a12a25d201d341ea3de1714dd4cc97e64ff05dba050534b2c990bdd19e199f64f81b18ced7b82288224475481fde95be7e8a
+  checksum: 10/d37e59e60501264e8d7f0783db1b4663a7307d8f84d2d6101ab086fa5161069b669d119aa13e4ed9273ea631424a191755eaba6979d35348883683cc086aeba5
   languageName: node
   linkType: hard
 
-"@openremote/or-attribute-card@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-attribute-card@npm:1.32.1"
+"@openremote/or-attribute-card@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-attribute-card@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-attribute-picker": "npm:1.32.1"
-    "@openremote/or-chart": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    "@openremote/rest": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-attribute-picker": "npm:1.36.0"
+    "@openremote/or-chart": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    "@openremote/rest": "npm:1.36.0"
     chart.js: "npm:^3.6.0"
     chartjs-adapter-moment: "npm:^1.0.0"
     lit: "npm:^3.3.1"
     lodash.debounce: "npm:^4.0.8"
     moment: "npm:^2.31.0"
-  checksum: 10/72d0629e26a56ea6dcf8efa411160df3ac25c526a9fcf76b306dceec842990e67adbcddcd7ce433783375a862b716ce7d558f51336872484311714bc124b42a7
+  checksum: 10/9d21b771616862fdd37f57d6b2afc7a47ab9061eee1ff9bc73eb0f6b363b85bd8fff0271cb695aafa1e82ee02c4e5be764035d88038857f4530abf4c601df9ff
   languageName: node
   linkType: hard
 
-"@openremote/or-attribute-history@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-attribute-history@npm:1.32.1"
+"@openremote/or-attribute-history@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-attribute-history@npm:1.36.0"
   dependencies:
     "@material/data-table": "npm:^9.0.0"
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-chart": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    "@openremote/rest": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-chart": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    "@openremote/rest": "npm:1.36.0"
     echarts: "npm:~6.1.0"
     jsonpath-plus: "npm:^10.3.0"
     lit: "npm:^3.3.1"
     lodash.debounce: "npm:^4.0.8"
     moment: "npm:^2.31.0"
-  checksum: 10/5ac34103072257b30c32ef09dec473ee5921dea413aa353053e5bdaf140fa7d23830f6e3040b3432a30edaf68b76348b5e674d74a175e878965d7add6bedff0a
+  checksum: 10/a343fb9075421788882c5bf7b604e5823645c0865eda6121946d786ceffb60dc960d3f5988dacca8a32e5fef0a35bfdc47b66533bdfd75db6262b161952a79e1
   languageName: node
   linkType: hard
 
-"@openremote/or-attribute-input@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-attribute-input@npm:1.32.1"
+"@openremote/or-attribute-input@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-attribute-input@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-json-forms": "npm:1.32.1"
-    "@openremote/or-map": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-scheduler": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-json-forms": "npm:1.36.0"
+    "@openremote/or-map": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-scheduler": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
     lit: "npm:^3.3.1"
-  checksum: 10/a0308900f71ed768e90d54ca49ff6aa1d4f0aee2d075adfd020150ef32ee726032d6a58cdf183d076e76752843e066853fb38219e1e4845c1f0cd5d5056b9e48
+  checksum: 10/07f1f869425a3492826ea7a6dc1ee85eba79ad6559b8dee291f9294010d833b9604c56305e1527aad05d61680e20e9cefb7a76c9b0e2f063f37586e0a57f2d93
   languageName: node
   linkType: hard
 
-"@openremote/or-attribute-picker@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-attribute-picker@npm:1.32.1"
+"@openremote/or-attribute-picker@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-attribute-picker@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-asset-tree": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-asset-tree": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
     lit: "npm:^3.3.1"
-  checksum: 10/35d43ce9c88af6311cb8e3f8ed3e94f36b4fe4d900ac9fcdb0e07e4f88af1d3731f2a3da8d579a03bf25934a14304f18716ea105fe29983d6e8d8bb3bd90f322
+  checksum: 10/38edd8057dedd09320ee4ee85bf0d0212ffe653d28e6e666d8dfb37dad0cd936ab747e3381a51499ff5f31bd7e8644e207a037cd2ae2a15d1388803be348a440
   languageName: node
   linkType: hard
 
-"@openremote/or-chart@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-chart@npm:1.32.1"
+"@openremote/or-chart@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-chart@npm:1.36.0"
   dependencies:
     "@material/data-table": "npm:^9.0.0"
     "@material/dialog": "npm:^9.0.0"
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-asset-tree": "npm:1.32.1"
-    "@openremote/or-attribute-picker": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    "@openremote/rest": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-asset-tree": "npm:1.36.0"
+    "@openremote/or-attribute-picker": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    "@openremote/rest": "npm:1.36.0"
     echarts: "npm:~6.1.0"
     lit: "npm:^3.3.1"
     lodash.debounce: "npm:^4.0.8"
     moment: "npm:^2.31.0"
-  checksum: 10/13c3f5ec5fac1ae10782b9c70a0de1487ba142fb66ca9b1dad069c64982adba291b41cf744b799e27e7b76b001b3045a5f6f3e959a3cce368ab9a522aff9e1db
+  checksum: 10/f73f70be38472ac9927202df6cafdcc4c86856e94fce8409362aad1b4cb43dbc9053c22461611da08170f9ed8bf2f2aced2b1e26d30ba7dc043afd929d2b1543
   languageName: node
   linkType: hard
 
-"@openremote/or-components@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-components@npm:1.32.1"
+"@openremote/or-components@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-components@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
     ace-builds: "npm:^1.44.0"
     lit: "npm:^3.3.1"
-  checksum: 10/4dc5d8767dcc113ab389f4b6598a9ab3048c0ea54c02f48ed040d7ddbb2ebf99105469addd9c86f500927c70275567bf1fb26687d5066fa5b4e8d64e6b4642a3
+  checksum: 10/bb3f5c2c4c7fb9eef6293c3e9de156173954b1a1244203c4f70372f9998c912c84f56fcfce0b76470b13168f382e4c0b1404317ddd4cec88a226c2daadfaab3d
   languageName: node
   linkType: hard
 
-"@openremote/or-dashboard-builder@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-dashboard-builder@npm:1.32.1"
+"@openremote/or-dashboard-builder@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-dashboard-builder@npm:1.36.0"
   dependencies:
     "@lit/task": "npm:^1.0.3"
     "@material/data-table": "npm:^9.0.0"
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-asset-tree": "npm:1.32.1"
-    "@openremote/or-attribute-barchart": "npm:1.32.1"
-    "@openremote/or-attribute-card": "npm:1.32.1"
-    "@openremote/or-attribute-input": "npm:1.32.1"
-    "@openremote/or-attribute-picker": "npm:1.32.1"
-    "@openremote/or-chart": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-gauge": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-map": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    "@openremote/rest": "npm:1.32.1"
-    gridstack: "npm:^12.4.2"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-asset-tree": "npm:1.36.0"
+    "@openremote/or-attribute-barchart": "npm:1.36.0"
+    "@openremote/or-attribute-card": "npm:1.36.0"
+    "@openremote/or-attribute-input": "npm:1.36.0"
+    "@openremote/or-attribute-picker": "npm:1.36.0"
+    "@openremote/or-chart": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-gauge": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-map": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    "@openremote/rest": "npm:1.36.0"
+    gridstack: "npm:~14.0.0"
     lit: "npm:^3.3.1"
     lodash.debounce: "npm:^4.0.8"
     lodash.throttle: "npm:^4.1.1"
     moment: "npm:^2.31.0"
-  checksum: 10/5dcc7a3e644e6f265fe05b5d7477520f147f6125cb47217721018d118e53eda61b8294924b96e3acb5393f2339318277a5d04cbbe5a5fbede290860870749065
+  checksum: 10/02136158ceae8abfe2401c1c982e809bb1ae6124e0335e25e076a64355b4d202955966c5e156856a90f6ab4d1827398a3f64c096222124fd4da11196445429e6
   languageName: node
   linkType: hard
 
-"@openremote/or-element@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-element@npm:1.32.1"
+"@openremote/or-element@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-element@npm:1.36.0"
   dependencies:
     lit: "npm:^3.3.1"
-  checksum: 10/d8741bde845a30371ac591c2f9aace402d2f50a2b4f973ba4b833c3c28d5287df99f69ef120054db34966fa7430917bf2c4028e3bee5cfdd31fb0b9f498b1801
+  checksum: 10/09a524782bdca5b5cdcd75eb1fdcb3339d5c921be9c1e42edeb360a89b4311b8dcf7455e15ada86af83306328a20956d9e47d943411bdec34724e3fc05e9ac4a
   languageName: node
   linkType: hard
 
-"@openremote/or-gauge@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-gauge@npm:1.32.1"
+"@openremote/or-gauge@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-gauge@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
     "@types/gaugejs": "npm:1.3.5"
     gaugeJS: "npm:1.3.9"
     lit: "npm:^3.3.1"
     lodash.debounce: "npm:^4.0.8"
-  checksum: 10/631220f617e567102e66911a6bb39ecfdf549e5be131c092548590b8001eb91d7e1781fc6b66d7c4b4bce31164c68d6f294da22339d5c142a764fe424646242f
+  checksum: 10/3a8529ae6642fda8edd6b9f24c551a6128c420aec7e5e2711348aa03d77eb777a2a130dcc3b7333d4a48e866d4002140e824a5aabf65a1964d2b03072789b30c
   languageName: node
   linkType: hard
 
-"@openremote/or-icon@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-icon@npm:1.32.1"
+"@openremote/or-icon@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-icon@npm:1.36.0"
   dependencies:
     "@mdi/font": "npm:latest"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
     lit: "npm:^3.3.1"
-  checksum: 10/7e283a295b972ed9b39f27e2899c9d6856544effd225e4ea61aac3d81f14125e4d8c0eae52041b48961c957aed6c7d41fcdada4fdf1feee58fe5c0fccdd5c1cd
+  checksum: 10/e69a3e4226da5d83c83fd1f927d5d3e56262d0c113188715a1e22a93c91128eb3a8763a4d770931ea112a95c10dc17219f7dec6f41b248744a6f6a4e56fb9216
   languageName: node
   linkType: hard
 
-"@openremote/or-json-forms@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-json-forms@npm:1.32.1"
+"@openremote/or-json-forms@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-json-forms@npm:1.36.0"
   dependencies:
     "@jsonforms/core": "npm:^3.5.1"
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
     ajv: "npm:^8.20.0"
     lit: "npm:^3.3.1"
-  checksum: 10/ef25a7627bf37735cfaa69b90080911ac3254e0869efcacc2ab0ee88031bf5622822ad1843095b1bec7152e3ca768e5d05bcc8415d5bca8c160bf609469ffef5
+  checksum: 10/f9054e1dc6e44f46926f29df97af1a5597d0973d6d76713b892990ea6c73eb721657f73f32fc90252dcf8e2b995f8f54b6f4637f2b9ab66b77c804126c247ce8
   languageName: node
   linkType: hard
 
-"@openremote/or-log-viewer@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-log-viewer@npm:1.32.1"
+"@openremote/or-log-viewer@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-log-viewer@npm:1.36.0"
   dependencies:
     "@material/data-table": "npm:^9.0.0"
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
     axios: "npm:1.20.0"
-    http-link-header: "npm:^1.1.3"
+    http-link-header: "npm:^1.1.4"
     lit: "npm:^3.3.1"
     moment: "npm:^2.31.0"
-  checksum: 10/cf34b7bff77581e7fe87402c5288edf94a1c888831df41ae974cef47511050ff8710ec465c3a39c54865e482db52073189965e93392d3803214f5b1ffdf9e89f
+  checksum: 10/1b71fb0fabbdf129fa99c769b014aaab3f430d1b50e75d7c1f7e35e15a86bf79c8ca6d072e9e00c94758705cf4fe15fbd8eb5594878307ae725259a72b6bf552
   languageName: node
   linkType: hard
 
-"@openremote/or-map@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-map@npm:1.32.1"
+"@openremote/or-map@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-map@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
     lit: "npm:^3.3.1"
     lit-html: "npm:^3.3.1"
     lodash.debounce: "npm:^4.0.8"
     maplibre-gl: "npm:~6.8.0"
-  checksum: 10/d3a6b3ac53219141f4c142076f34309a1c0ed219144256584992ccd14a471334e5dbc6e622ea19949f0de7aaba3abae74138354be835854a613d868875e679b5
+  checksum: 10/3552acb4214bd5addf33ba1952b1804abad46e51b03e5986ba0e6c48a8446850d31e39e5b8e5277f99184c7840a094cf35c185afe855f27ddada749315adac86
   languageName: node
   linkType: hard
 
-"@openremote/or-mwc-components@npm:1.32.1, @openremote/or-mwc-components@npm:~1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-mwc-components@npm:1.32.1"
+"@openremote/or-mwc-components@npm:1.36.0, @openremote/or-mwc-components@npm:~1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-mwc-components@npm:1.36.0"
   dependencies:
     "@material/base": "npm:^9.0.0"
     "@material/button": "npm:^9.0.0"
@@ -1949,36 +1948,36 @@ __metadata:
     "@material/tab-indicator": "npm:^9.0.0"
     "@material/tab-scroller": "npm:^9.0.0"
     "@material/textfield": "npm:^9.0.0"
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
     lit: "npm:^3.3.1"
     moment: "npm:^2.31.0"
-  checksum: 10/6a7eb1819f78855dad9f2351609bfc52ee2891da0371984f8733c2bcceb01d1975df25025647857d01908567ffdd14f43d6fec6c7f30e05658e713b4c397e004
+  checksum: 10/80f1e7d80d2b9b74dcac153a57f4b65d9b7dac2bf280286b2468c7f5f8a03bdb501a44214d8f983962230a1b3c55d5432de8a8f2b032855a99c1cdab92728418
   languageName: node
   linkType: hard
 
-"@openremote/or-rules@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-rules@npm:1.32.1"
+"@openremote/or-rules@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-rules@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-asset-tree": "npm:1.32.1"
-    "@openremote/or-attribute-input": "npm:1.32.1"
-    "@openremote/or-attribute-picker": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-map": "npm:1.32.1"
-    "@openremote/or-mwc-components": "npm:1.32.1"
-    "@openremote/or-scheduler": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-tree-menu": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    "@openremote/rest": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-asset-tree": "npm:1.36.0"
+    "@openremote/or-attribute-input": "npm:1.36.0"
+    "@openremote/or-attribute-picker": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-map": "npm:1.36.0"
+    "@openremote/or-mwc-components": "npm:1.36.0"
+    "@openremote/or-scheduler": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-tree-menu": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    "@openremote/rest": "npm:1.36.0"
     ace-builds: "npm:^1.44.0"
     iso-639-1: "npm:^3.1.6"
     linqts: "npm:^3.2.0"
@@ -1987,126 +1986,127 @@ __metadata:
     moment: "npm:^2.31.0"
     resize-observer: "npm:^1.0.3"
     shortid: "npm:^2.2.15"
-  checksum: 10/9c2e054806065d94c84b8c43ad6e4df56c36e7082ca2fa95d74948e72fba995421b08d2e738b2400f3917db1dfe847fb50d59e7f27bf13e08916ca8211dfb4c3
+  checksum: 10/9bc0ba56637a5f67de99fdb4870b6da59ed7e5bfa9d1ad15ff51a6b4df08c6e6339d4c8e5bfa8246161b44ba699a90387b88321830c9566a4fff154daa49f7bb
   languageName: node
   linkType: hard
 
-"@openremote/or-scheduler@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-scheduler@npm:1.32.1"
+"@openremote/or-scheduler@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-scheduler@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
-    "@openremote/theme": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
+    "@openremote/theme": "npm:1.36.0"
     lit: "npm:^3.3.1"
     moment: "npm:^2.31.0"
     rrule: "npm:^2.6.4"
-  checksum: 10/1c4acc22bfe3deda1d5baa83afc37c62014f6dd4b10f6397143fece5dcde860759fb6b103592f89abb214d9abf83ad552035a66c73ebadc79f1d7321278333a5
+  checksum: 10/bc34388f8b0759616671eb4439164e7b7c0e8a672a86f4530ca6911aa0c5e7e1c8b1893c389eb3fbf1ad3d43000b5719ca90df0790dc557abdbfd15294230969
   languageName: node
   linkType: hard
 
-"@openremote/or-services@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-services@npm:1.32.1"
+"@openremote/or-services@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-services@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-components": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-icon": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-tree-menu": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-components": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-icon": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-tree-menu": "npm:1.36.0"
     lit: "npm:^3.3.1"
-  checksum: 10/72ddf61307cb17b3d555d09a1f767a2e64637a31fefe117eb3982a70d2ffaa64732672998a28d6533fb3624fdb0e0fc55cc409519eec8ae8e7d93f42dd3817af
+  checksum: 10/2888bcb583ced1996fceaae13222a6d35cca88dd3f123b6571d1f57f632ce9af8ed16fb444ee89f557a3fe883c1a3b2114715e4733dd9ea2ebabd2debab500ec
   languageName: node
   linkType: hard
 
-"@openremote/or-translate@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-translate@npm:1.32.1"
+"@openremote/or-translate@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-translate@npm:1.36.0"
   dependencies:
-    "@openremote/or-element": "npm:1.32.1"
-    i18next: "npm:^26.3.6"
+    "@openremote/or-element": "npm:1.36.0"
+    i18next: "npm:^26.7.1"
     lit: "npm:^3.3.1"
-  checksum: 10/4e40db2ea7b5269026bd0aea17a8f5e49f0c3fa2f6b750be61f5f6c0f13744e299bb3eaec612402d844953a8660f00e347a822e55f1a59b45e593e78eca7fb7c
+  checksum: 10/0fa04085d4c12e3471f3349547892df5245a4ba4c806fc69df2b1c4e815df84e3e79e9cac8ae32f107bfeaf3a0fcac66c5b38f107914ee467216fe271e2a2c01
   languageName: node
   linkType: hard
 
-"@openremote/or-tree-menu@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-tree-menu@npm:1.32.1"
+"@openremote/or-tree-menu@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-tree-menu@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@openremote/or-translate": "npm:1.32.1"
-    "@openremote/or-vaadin-components": "npm:1.32.1"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@openremote/or-translate": "npm:1.36.0"
+    "@openremote/or-vaadin-components": "npm:1.36.0"
     lit: "npm:^3.3.1"
-  checksum: 10/62fe78134b01f9203b8be33a0d8d246fafd7deb81c8f3463485fb7bf0f2a8401ef47618cdda86be4b2b4af379ad9a0dc8160295ce29a62e4f12039e27d11dc88
+  checksum: 10/f46545126d784d56d8238e3f9d606f22775dc900ef5ce0dacf486d60d2a57d880f1c68f13bc5bafa5ef617cd0bea1591b8950a61185f6033300adb059af9020c
   languageName: node
   linkType: hard
 
-"@openremote/or-vaadin-components@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/or-vaadin-components@npm:1.32.1"
+"@openremote/or-vaadin-components@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/or-vaadin-components@npm:1.36.0"
   dependencies:
-    "@openremote/core": "npm:1.32.1"
-    "@openremote/model": "npm:1.32.1"
-    "@openremote/or-element": "npm:1.32.1"
-    "@vaadin/badge": "npm:~25.3.2"
-    "@vaadin/button": "npm:~25.3.2"
-    "@vaadin/checkbox": "npm:~25.3.2"
-    "@vaadin/checkbox-group": "npm:~25.3.2"
-    "@vaadin/combo-box": "npm:~25.3.2"
-    "@vaadin/confirm-dialog": "npm:~25.3.2"
-    "@vaadin/date-picker": "npm:~25.3.2"
-    "@vaadin/date-time-picker": "npm:~25.3.2"
-    "@vaadin/dialog": "npm:~25.3.2"
-    "@vaadin/item": "npm:~25.3.2"
-    "@vaadin/list-box": "npm:~25.3.2"
-    "@vaadin/menu-bar": "npm:~25.3.2"
-    "@vaadin/multi-select-combo-box": "npm:~25.3.2"
-    "@vaadin/number-field": "npm:~25.3.2"
-    "@vaadin/password-field": "npm:~25.3.2"
-    "@vaadin/radio-group": "npm:~25.3.2"
-    "@vaadin/select": "npm:~25.3.2"
-    "@vaadin/slider": "npm:~25.3.2"
-    "@vaadin/text-area": "npm:~25.3.2"
-    "@vaadin/text-field": "npm:~25.3.2"
-    "@vaadin/time-picker": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
-    i18next: "npm:^26.3.6"
+    "@openremote/core": "npm:1.36.0"
+    "@openremote/model": "npm:1.36.0"
+    "@openremote/or-element": "npm:1.36.0"
+    "@vaadin/badge": "npm:~25.3.5"
+    "@vaadin/button": "npm:~25.3.5"
+    "@vaadin/checkbox": "npm:~25.3.5"
+    "@vaadin/checkbox-group": "npm:~25.3.5"
+    "@vaadin/combo-box": "npm:~25.3.5"
+    "@vaadin/confirm-dialog": "npm:~25.3.5"
+    "@vaadin/date-picker": "npm:~25.3.5"
+    "@vaadin/date-time-picker": "npm:~25.3.5"
+    "@vaadin/dialog": "npm:~25.3.5"
+    "@vaadin/item": "npm:~25.3.5"
+    "@vaadin/list-box": "npm:~25.3.5"
+    "@vaadin/menu-bar": "npm:~25.3.5"
+    "@vaadin/multi-select-combo-box": "npm:~25.3.5"
+    "@vaadin/number-field": "npm:~25.3.5"
+    "@vaadin/password-field": "npm:~25.3.5"
+    "@vaadin/radio-group": "npm:~25.3.5"
+    "@vaadin/select": "npm:~25.3.5"
+    "@vaadin/slider": "npm:~25.3.5"
+    "@vaadin/tabs": "npm:~25.3.5"
+    "@vaadin/text-area": "npm:~25.3.5"
+    "@vaadin/text-field": "npm:~25.3.5"
+    "@vaadin/time-picker": "npm:~25.3.5"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.5"
+    i18next: "npm:^26.7.1"
     lit: "npm:^3.3.1"
-  checksum: 10/a02d3f834fdf35d302ef2a67e510ec3c3577351d950a7c2f2e124b01c1dfc9c984e51ce464a99df567817f1bd1f2e41af81116fc02528342097c6f0ee9a798d6
+  checksum: 10/29fec410651cc88e7e91b7f7d65104307e12a04f998c2abe8affedac510d3907f487a430c675aeed152e23e6af49f6081bc59154f608305ba8275a945ce42e93
   languageName: node
   linkType: hard
 
-"@openremote/rest@npm:1.32.1, @openremote/rest@npm:~1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/rest@npm:1.32.1"
+"@openremote/rest@npm:1.36.0, @openremote/rest@npm:~1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/rest@npm:1.36.0"
   dependencies:
     axios: "npm:1.20.0"
-    qs: "npm:^6.16.0"
-  checksum: 10/5bdb0171c8b7c0cf6be53a143d1a929943c771d7dafa8aee87c57d0676a55e6ea2de194ec5ae985c29ec9800b9735a5b915ec52c3036057c094e4f52dc5badfc
+    qs: "npm:^6.16.1"
+  checksum: 10/f7f0a0347b4da7154b843cd70b2d1adf21284f8090dc31ac773d7348d578360e531ed9d3bbf65de4342d332a028ab34ea24ccb01b241e3fac0878e6fe80dfc69
   languageName: node
   linkType: hard
 
-"@openremote/theme@npm:1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/theme@npm:1.32.1"
+"@openremote/theme@npm:1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/theme@npm:1.36.0"
   dependencies:
-    "@vaadin/vaadin-lumo-styles": "npm:~25.3.2"
+    "@vaadin/vaadin-lumo-styles": "npm:~25.3.5"
     inter-ui: "npm:^4.1.1"
-  checksum: 10/fe528005ad394ba0af954e85a60d5d7f658a347565826e483d13e3cb208dd6012556fafd56bdeea511e7dc02c994ac630225b58a84d66e4e3a04618c64812bee
+  checksum: 10/2220b5925655fb5ca7f08a2cd39aefc4f1deda0b5c58664c91801247cf9e098805ad40c0c35b2c6b7175acfa257f7e933de0edb45eccc127a515b136c1759090
   languageName: node
   linkType: hard
 
-"@openremote/util@npm:~1.32.1":
-  version: 1.32.1
-  resolution: "@openremote/util@npm:1.32.1"
+"@openremote/util@npm:~1.36.0":
+  version: 1.36.0
+  resolution: "@openremote/util@npm:1.36.0"
   dependencies:
     "@custom-elements-manifest/analyzer": "npm:^0.11.0"
     "@rspack/cli": "npm:~2.1.10"
@@ -2116,7 +2116,7 @@ __metadata:
     "@typescript-eslint/parser": "npm:8.40.0"
     "@wc-toolkit/cem-inheritance": "npm:~1.2.2"
     "@wc-toolkit/jsx-types": "npm:~1.5.3"
-    "@wc-toolkit/storybook-helpers": "npm:^10.5.1"
+    "@wc-toolkit/storybook-helpers": "npm:^10.7.7"
     "@webcomponents/webcomponentsjs": "npm:^2.6.0"
     cross-env: "npm:^10.1.0"
     css-loader: "npm:^7.1.2"
@@ -2137,10 +2137,10 @@ __metadata:
     source-map-loader: "npm:^5.0.0"
     ts-loader: "npm:~9.5.2"
     typescript: "npm:~5.9.3"
-    webpack: "npm:^5.108.3"
+    webpack: "npm:^5.112.2"
   bin:
     orutil: ./cli.js
-  checksum: 10/a6a7e4ac05852c40b7687f74cf4cb847e21d9df9633a8cff69cdadda0aa474f5b5f88c73ae889c63dcd618bebdad8b177dfbaded8c2de14c4aba77805ca38acc
+  checksum: 10/e4fcbcb38f71abd925f58717c3b43bfe5afd9d3ea6c769e1a5900ec46e905c837601ec79f4ca8ab1fdc15095d099af1a4048f97f02d9bcdf78c59cd2b976193f
   languageName: node
   linkType: hard
 
@@ -3383,427 +3383,441 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vaadin/a11y-base@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/a11y-base@npm:25.3.2"
+"@vaadin/a11y-base@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/a11y-base@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/component-base": "npm:~25.3.2"
+    "@vaadin/component-base": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/356a869937f07d2362f145809b11e52ef60548510298087f4c3a30d82cb6813c3c2b67902fcfdb7bfe2cf95f6d6b1e98795c5fc16c26499612ec8e7c1ab693f2
+  checksum: 10/93464cdbfde5ed117f9d95be06c5ce9b46c34a8f6272febb3ac0fe47919e3c2430d4f52fa5537bb3af997af593f27f2257710fcd0dc3d3bf1807322bc0e567b4
   languageName: node
   linkType: hard
 
-"@vaadin/badge@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/badge@npm:25.3.2"
+"@vaadin/badge@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/badge@npm:25.3.8"
   dependencies:
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/bac59b4b3c60375e47e1db287f0dc65050a90f1a62a8d8f8d77386bdcc40be8588e9704e7b63f248204bb008603749f6522979f5424c6feecc947b5a42dac254
+  checksum: 10/b89d0125b423e99707fc67c7bfb5482e09321da714b5c2ab82b3c238c9e58575bb292998fa25bfbc66840ba3640d132eff8af584b39c4c3386fd097804e53622
   languageName: node
   linkType: hard
 
-"@vaadin/button@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/button@npm:25.3.2"
-  dependencies:
-    "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
-    lit: "npm:^3.0.0"
-  checksum: 10/5a9439e71d6a83019ef1996f5c82ca617abf352bf7ce3468089d38ec301685a748a92358f0ec69bb7208ca84b4786c1710b673d788ddba73182a8ac3a6669d8b
-  languageName: node
-  linkType: hard
-
-"@vaadin/checkbox-group@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/checkbox-group@npm:25.3.2"
+"@vaadin/button@npm:~25.3.5, @vaadin/button@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/button@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/checkbox": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/78493a72e33e1dce5e4e5ab7f5accceb6ed7263796d350f53f0e415b9d32c5ab441fa49d96b197cf09dd1f7a079ebe3b5e32c3b1104eb66fefdba18a9d46df1f
+  checksum: 10/4c347b14c4faafdf3399e3c4deef43e773439b98882b52e6c409809f20e66649a67ec1d932daef7e0fb5b40248564c08a258e7bcc3f355ee238d404b67309eb7
   languageName: node
   linkType: hard
 
-"@vaadin/checkbox@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/checkbox@npm:25.3.2"
+"@vaadin/checkbox-group@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/checkbox-group@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/checkbox": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/3145a2f9cf780bf1d612e66ab129e8f62a9c03b568295dd8a03657a7cfc5d83090dd081890930a4348375d0bcacea56011a4b5934a103a0aaea45ca656e977a1
+  checksum: 10/446b7b663159ed2f462862e0830e2858d71ec98c40e7764b4055ed97757bc62a967c940b30f12a23b5af639582f97379581e1eb3a275c0ecc3e936e001706d25
   languageName: node
   linkType: hard
 
-"@vaadin/combo-box@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/combo-box@npm:25.3.2"
+"@vaadin/checkbox@npm:~25.3.5, @vaadin/checkbox@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/checkbox@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/input-container": "npm:~25.3.2"
-    "@vaadin/item": "npm:~25.3.2"
-    "@vaadin/lit-renderer": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/7fb9f7675c790c0ad9cbce8af8548849b78956f708897a48cb30b900a1cceccde11dd04c3f4ce7c65901e99769429865af06bc061d26550763f57ab5491aeb5e
+  checksum: 10/d03f529884564e784d5c5a69a7f0f060e9dadd7608c83e86e4e222f02a0e2fe5865ae800bf7c2eae8a6fa07c7ee4e80f12ee53daa0283083942c9b4775ebd0a5
   languageName: node
   linkType: hard
 
-"@vaadin/component-base@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/component-base@npm:25.3.2"
+"@vaadin/combo-box@npm:~25.3.5, @vaadin/combo-box@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/combo-box@npm:25.3.8"
+  dependencies:
+    "@open-wc/dedupe-mixin": "npm:^1.3.0"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/input-container": "npm:~25.3.8"
+    "@vaadin/item": "npm:~25.3.8"
+    "@vaadin/lit-renderer": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
+    lit: "npm:^3.0.0"
+  checksum: 10/29efca333b0e86a39e39b52f4a570fb8e59c4080d86cfcc53a31a3f940bb45f9da58f81042fb3ad9b1f1511cd4a78a516728b6f55b0f351e58c8b97ef74714c8
+  languageName: node
+  linkType: hard
+
+"@vaadin/component-base@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/component-base@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
     "@vaadin/vaadin-development-mode-detector": "npm:^2.0.0"
     "@vaadin/vaadin-usage-statistics": "npm:^2.1.0"
     lit: "npm:^3.0.0"
-  checksum: 10/d77c0fa76b5dd8f519a1ad664004b919f8d3450d6138aeb8e3a09baa2b0c90236766cb94d39ce945f70fda599a040ca52cc5a05c01f3fdd1b81503509f97f662
+  checksum: 10/fade4b775cc9885e7c309dcf54eeb27f05266528d6f309b8256fc0b1bc028acc2c0da48cbb14eab168d49b6610b50968b04345d049dd56fa060c91f128f44a90
   languageName: node
   linkType: hard
 
-"@vaadin/confirm-dialog@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/confirm-dialog@npm:25.3.2"
+"@vaadin/confirm-dialog@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/confirm-dialog@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/button": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/dialog": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/button": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/dialog": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/0946747411dbb439e4538c5898bd9e13fa3cd950816d5bea4cf66b0a1857b560e478bb998d9fbad6dddaf60791ee1f5db042ae1143e5c0d7f42fcb969a1148fb
+  checksum: 10/bab937fe8e172e2e71c02d83fdf9bf37a43e14cb5652283adb82edfc06dec6a437b30abe48c33aab24b4beed2087165686a19867efba1282d2185c786a9dc697
   languageName: node
   linkType: hard
 
-"@vaadin/context-menu@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/context-menu@npm:25.3.2"
+"@vaadin/context-menu@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/context-menu@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/item": "npm:~25.3.2"
-    "@vaadin/list-box": "npm:~25.3.2"
-    "@vaadin/lit-renderer": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/item": "npm:~25.3.8"
+    "@vaadin/list-box": "npm:~25.3.8"
+    "@vaadin/lit-renderer": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/7b965e9e66acf67c4ac19a2a7c0aa20a1edcab93253762999317965300e8c2ff1a37e0af8334aa7f902b7ea50341beddc8ea2e4adb46506a29eba412a765ac18
+  checksum: 10/13049b8b78de9137a9f166e628b87b64999745a2e92c97c139adac3623cda13f30c58d22d2088e8a7a76b301b530e55ccad98eab774be0652bfd92d25e263071
   languageName: node
   linkType: hard
 
-"@vaadin/date-picker@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/date-picker@npm:25.3.2"
+"@vaadin/date-picker@npm:~25.3.5, @vaadin/date-picker@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/date-picker@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/button": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/input-container": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/button": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/input-container": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/c292f479ab112ced5cbdc325fcd1708c74684e0b6509a4969ef70014907cb0729fcbb8bcb15d2eab0fdea08f02a4eacfac3e2a149a2063c4b3924df2c4a33d0c
+  checksum: 10/8f2138cc05f91df1eebf75383814656765c2f90efe7916d028f09e5acca7ce1197bc8873919c814a1eca9d31762a910986bf24dfe5579cd0281b3ebf126753c7
   languageName: node
   linkType: hard
 
-"@vaadin/date-time-picker@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/date-time-picker@npm:25.3.2"
+"@vaadin/date-time-picker@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/date-time-picker@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/date-picker": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/time-picker": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/date-picker": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/time-picker": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/1a434cb80b630317e714d6173fe1b841b7a091add179ec6486a63c43ea3d8b9732dd7d907dc56ca496e7447e1472b286573290d4587b9663c04c241f204f7fec
+  checksum: 10/527d1ed57b55968a6564894b0b25c623a3b84e14db8ff7e43900f3613612e0a216cad108ee353ca9f6fb1e7e53db791f28f2136614e5eb2ff7682d7f88dc32f8
   languageName: node
   linkType: hard
 
-"@vaadin/dialog@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/dialog@npm:25.3.2"
+"@vaadin/dialog@npm:~25.3.5, @vaadin/dialog@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/dialog@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/lit-renderer": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/lit-renderer": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/10db27490c585818cb0fda19fbbdc7fce10ce9c4978e4c5250f7bd1516f5fc793f52b7a5c45e18f6ab4dec7681e60a2619410d138d740776f41d4dbaaee84453
+  checksum: 10/3c1fbd9d8b9118dd4ffb62856c2263e90d3a500e1fcf0b5ab0119e005ceb988f019a1a680bddbca2bdf2bb3a0a3032575ff39fbc2c16ec08d35dea85b737f09e
   languageName: node
   linkType: hard
 
-"@vaadin/field-base@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/field-base@npm:25.3.2"
+"@vaadin/field-base@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/field-base@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/6532f34dc062eb59e75ce756ddf6378460d74b47b42fa6cb77b2f4734333f1be08b833e1a09b1c71b22a4102a2df137c5e716d86040d4395cb01c53bf6700863
+  checksum: 10/0588e7518f91479d57f428a165e0d2cebe786bee12e478b57b017ffe82795f7b4a33ae32f0640f0922fe93e9ab8f6ef2057597f3a1c145d688b010f9706992a0
   languageName: node
   linkType: hard
 
-"@vaadin/icon@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/icon@npm:25.3.2"
+"@vaadin/icon@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/icon@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/48f5009312070277339bcfea83e43c99f59e24620254dd0cb994eb37614f47e7a58bb448ba0aac1b3d897edbcf85e496728ec75a28770c7d2dcf8dca260b0be0
+  checksum: 10/2d1370214c38c061f77d08868e15439284a8cafb0f9d4291179928db9d10f9da185ffa384e1512b26ef44bc4b93a777cc0993e6ca0741273e4bcc390e8511639
   languageName: node
   linkType: hard
 
-"@vaadin/input-container@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/input-container@npm:25.3.2"
+"@vaadin/input-container@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/input-container@npm:25.3.8"
   dependencies:
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/39a822afa8bb1f0172ec3b76b4431cc7bf31f2b82445193768a78872c0d0562134705bc40b72cf964fd70775f36738bed26d41a72ce8ccd7e4eef46149ed0435
+  checksum: 10/8102f54e75617b32f6edf3754487a9fd7c6a3b8f07c3a10341c88ce914fe829ac080f1e26aede974f10dfecfe390eb13698e824770be503fec29e47a20232f2f
   languageName: node
   linkType: hard
 
-"@vaadin/item@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/item@npm:25.3.2"
-  dependencies:
-    "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
-    lit: "npm:^3.0.0"
-  checksum: 10/0f1995aa04bb61d2d3aa3ca4faa5ad8941b27c784f421f588afbaceb26823a0bd5d42f064655fa14a0e2868fc0a2d14c9ebb51b410434255f58717024507d126
-  languageName: node
-  linkType: hard
-
-"@vaadin/list-box@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/list-box@npm:25.3.2"
+"@vaadin/item@npm:~25.3.5, @vaadin/item@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/item@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/item": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/a7efa6ad3aedc2308a0f4e82419b56fe6ae02d7f91b8e9d11faa24722c3f1bca64adb4d5fb860245c8fe97717e1de476ae80f05a13d4c78b7b23fcfef9c76e3c
+  checksum: 10/b90a2e4ee8b7eec8ac29fd3a400716f34cce422830d03029dbe8a0dcec39eec814fce3f9a7f3e5d9b823e34677f18fde95a674c9d90954b893743a6e961ca678
   languageName: node
   linkType: hard
 
-"@vaadin/lit-renderer@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/lit-renderer@npm:25.3.2"
-  dependencies:
-    lit: "npm:^3.0.0"
-  checksum: 10/3671b16f5b40bdd5b47191787012525e08217b11c8c0d80b45216a82a007f804a8a12ee7753dce6eb5d0f63640e67c7e100c1fb920eb49841e69cddc76a13754
-  languageName: node
-  linkType: hard
-
-"@vaadin/menu-bar@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/menu-bar@npm:25.3.2"
+"@vaadin/list-box@npm:~25.3.5, @vaadin/list-box@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/list-box@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/button": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/context-menu": "npm:~25.3.2"
-    "@vaadin/item": "npm:~25.3.2"
-    "@vaadin/list-box": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/item": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/8e0d39ff437e44d466eaf3a9998efb8492d6ddbee6fdb5d45b3f5e6ecdfdb314b93b9f164d4507e9e5cd6187f8e2a399e4334bb0a60a6b3a33472ab207e45aeb
+  checksum: 10/816aee4d59994cda3c8ae028f7cf20585feb96796547268fb944ff1dfaedf6d98ca8473623bd9a66803f54fdac1bc655f06f57499d11b3cdcded76999bdd5c81
   languageName: node
   linkType: hard
 
-"@vaadin/multi-select-combo-box@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/multi-select-combo-box@npm:25.3.2"
+"@vaadin/lit-renderer@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/lit-renderer@npm:25.3.8"
   dependencies:
-    "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/combo-box": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/input-container": "npm:~25.3.2"
-    "@vaadin/item": "npm:~25.3.2"
-    "@vaadin/lit-renderer": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
     lit: "npm:^3.0.0"
-  checksum: 10/0ecddf4de9cc8ef3daecdb6a9f9bf4e6eea03194d44ce4b8985c8a49788835dc6901a0c9d4719d14b9428569b816d98abcbbcd11d1b8e98744da9f7bf0e465ff
+  checksum: 10/215610a8b23665d9aee535d7fdfca7dad646cb090e2821904a1e82ede696c354925fc88c708235f6c806c29649f06304e7daa12fc843a42cfb00a316fd086797
   languageName: node
   linkType: hard
 
-"@vaadin/number-field@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/number-field@npm:25.3.2"
+"@vaadin/menu-bar@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/menu-bar@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/input-container": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/button": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/context-menu": "npm:~25.3.8"
+    "@vaadin/item": "npm:~25.3.8"
+    "@vaadin/list-box": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/dfe17b43ba73c630dc3ccd1863ed5480da4a24abc86b771c871993fca5b34347d1bcfa815dc26242bec1abd956b1249cf75bea3d36ed0558cbde31192b93d8a7
+  checksum: 10/bff3899762857d344e5dda484f44d27a95191e6114c7399668499927a482d77cd497ae22bb17128cc5e27e8332967e911244b5148aaf3404791fd3a353e60947
   languageName: node
   linkType: hard
 
-"@vaadin/overlay@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/overlay@npm:25.3.2"
+"@vaadin/multi-select-combo-box@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/multi-select-combo-box@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/combo-box": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/input-container": "npm:~25.3.8"
+    "@vaadin/item": "npm:~25.3.8"
+    "@vaadin/lit-renderer": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/45891db914c2571abf07d62cb2fb9ee54a9119f5d3b759a3c43c674c58456990eb9635c2b73fa97c29e3b03b90633c1975c742df8aa6675076f4e0eb9253ed53
+  checksum: 10/7e9c39c8488550fa2485ceab4121f90ab2402da55dd8b5ed71e423f9e15e157cd62ca1faae95a360c52ad5d260b4e437ad9ea602b14277ad7743ddff5dc30039
   languageName: node
   linkType: hard
 
-"@vaadin/password-field@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/password-field@npm:25.3.2"
+"@vaadin/number-field@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/number-field@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/button": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/text-field": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/input-container": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/669891ee48c740211402f65fcf25b93e39cfd244862147434b689e5f0dedcf61359aecd98729501eb8e817386f78bcfb4ec4a179fa418e2aec5719bea3c7876a
+  checksum: 10/a53d896582e4bf603c0e2e8eb6d497fbc11801ce8dd1f352fdc56896c33d66a3e143b87f3f15dd8db769374de7ff78370b099287b43deb12cb2b6819239b1c41
   languageName: node
   linkType: hard
 
-"@vaadin/radio-group@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/radio-group@npm:25.3.2"
+"@vaadin/overlay@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/overlay@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/5b943244a08decae102a211a4a1fe709d51574cddd079b701a99c8008833db5d79d268e130b11310706b995233bb90ed90b8f48fda7e82b6c7c8fe2b4a68b308
+  checksum: 10/0828e66e46df604a2d331021c6962cbe3211a5ae975888cb031ebfb0a1c3f322ceac12e45937d5d8ca9c4e59231f641dd8ceefba53e5029435d5fc8a222a2c28
   languageName: node
   linkType: hard
 
-"@vaadin/select@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/select@npm:25.3.2"
+"@vaadin/password-field@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/password-field@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/button": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/input-container": "npm:~25.3.2"
-    "@vaadin/item": "npm:~25.3.2"
-    "@vaadin/list-box": "npm:~25.3.2"
-    "@vaadin/lit-renderer": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/button": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/text-field": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/3299da92b881d3057129fbd27cb1d1416f0310c948f2dec9fcb09a88861919fe88e55dc0db50cd37a9e4daf9499220223a6e045acda3ce71c9894225f9e5e2ac
+  checksum: 10/877c9b69f8003c6cf25caeb6781da744d604aa0a2439823bc05b15f5621e004283d6c414b959780fa1ffe8efec6241d277ef315527e718b25f6f739e08767e8d
   languageName: node
   linkType: hard
 
-"@vaadin/slider@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/slider@npm:25.3.2"
+"@vaadin/radio-group@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/radio-group@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/89a4e7659c035994e322d141e8ddb3fb15573f9137c71a700890ceca119cb7b8737cc68dee147c6ed1e66f525ca543c523fef2972c01fcb1e98681ce8ca0488b
+  checksum: 10/24bb448a7bccc5e845743abbbd01c533918351838d7dbd7c6d0b6769eb1e97b671b2bac36abec21d3a760d13b6058dd5765a705da7a9f11afb7af74d509e3a54
   languageName: node
   linkType: hard
 
-"@vaadin/text-area@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/text-area@npm:25.3.2"
+"@vaadin/select@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/select@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/input-container": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/button": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/input-container": "npm:~25.3.8"
+    "@vaadin/item": "npm:~25.3.8"
+    "@vaadin/list-box": "npm:~25.3.8"
+    "@vaadin/lit-renderer": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/8447d1a332f08069aefa82170045baeeaff56af527878e60900be6f98a44f8541dc2e7cd82ff57b9888b74375eb4cd01b3552bf78cab8737d8cb90ac7b6ed0f5
+  checksum: 10/ba5f0fbbb1095af4440d592fda5d94a427ae89f02e4967a48f595135a88f75c098c0c4bfbc6cb0da5a50ec94446962d86941f827dbc29cd23369f23b1be2bda5
   languageName: node
   linkType: hard
 
-"@vaadin/text-field@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/text-field@npm:25.3.2"
+"@vaadin/slider@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/slider@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/input-container": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/e1d99fdab14d447fd86ebe2dd5dc9b0c9db7442032d5e27cd35a4a5063156debe73c043d8efff8cc3f1d8ad1e0aa9903733d778b9a865bdef0e60930c070600e
+  checksum: 10/4887f0fd51e2fd2da878227ed43dc4a3e3dcb50f97ae4ec3d91f6c616c7b7870a35759ab35153ba945863992f0fb77ae7f607651f7806edc41ee0f5f243983ba
   languageName: node
   linkType: hard
 
-"@vaadin/time-picker@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/time-picker@npm:25.3.2"
+"@vaadin/tabs@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/tabs@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/a11y-base": "npm:~25.3.2"
-    "@vaadin/combo-box": "npm:~25.3.2"
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/field-base": "npm:~25.3.2"
-    "@vaadin/input-container": "npm:~25.3.2"
-    "@vaadin/item": "npm:~25.3.2"
-    "@vaadin/overlay": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/item": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/3a1a5132ac900f2360cbe71a4365abc803df3fab6cfda1e106143c6d7dd291a90eb0b18e586445a37ade8867d11a2daa594f8ff81b63d1bd7686fc4a2730612b
+  checksum: 10/6fffafea41db89153e1e436fac2b0eb8f06fdf98cce9ce909fd130a8575644791f7c045668dbaa268b7d4f84caa6b8630c95f753cf66a8fa93a754534c10c7b0
+  languageName: node
+  linkType: hard
+
+"@vaadin/text-area@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/text-area@npm:25.3.8"
+  dependencies:
+    "@open-wc/dedupe-mixin": "npm:^1.3.0"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/input-container": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
+    lit: "npm:^3.0.0"
+  checksum: 10/fc838ef03046fe66cb9f745063af91cd1449b8c85de2c12ab9cb00b923a596b787776d86ec45ea05854cc572df4eeabadc52d933c58df8b0347ac0f6b7775b04
+  languageName: node
+  linkType: hard
+
+"@vaadin/text-field@npm:~25.3.5, @vaadin/text-field@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/text-field@npm:25.3.8"
+  dependencies:
+    "@open-wc/dedupe-mixin": "npm:^1.3.0"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/input-container": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
+    lit: "npm:^3.0.0"
+  checksum: 10/0aadc060540812acaf1cb3e1cd78f081b86c8d72e28b2c74e1818e49b62ab6a041c0350a4005af85c64c6460f36062457a4873a5e44d2fe3025526f05ccbc434
+  languageName: node
+  linkType: hard
+
+"@vaadin/time-picker@npm:~25.3.5, @vaadin/time-picker@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/time-picker@npm:25.3.8"
+  dependencies:
+    "@open-wc/dedupe-mixin": "npm:^1.3.0"
+    "@vaadin/a11y-base": "npm:~25.3.8"
+    "@vaadin/combo-box": "npm:~25.3.8"
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/field-base": "npm:~25.3.8"
+    "@vaadin/input-container": "npm:~25.3.8"
+    "@vaadin/item": "npm:~25.3.8"
+    "@vaadin/overlay": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
+    lit: "npm:^3.0.0"
+  checksum: 10/8f1742df5a432b398d13e6a1a93a4940d312e37a638f6215b0991ce4b0586c39a58c0e2d4e58ac9076b6a1f5f5934c70a882ca2a6860442ab1e11be1ec44dc62
   languageName: node
   linkType: hard
 
@@ -3814,25 +3828,25 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vaadin/vaadin-lumo-styles@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/vaadin-lumo-styles@npm:25.3.2"
+"@vaadin/vaadin-lumo-styles@npm:~25.3.5":
+  version: 25.3.8
+  resolution: "@vaadin/vaadin-lumo-styles@npm:25.3.8"
   dependencies:
-    "@vaadin/component-base": "npm:~25.3.2"
-    "@vaadin/icon": "npm:~25.3.2"
-    "@vaadin/vaadin-themable-mixin": "npm:~25.3.2"
-  checksum: 10/079752adfb5ab3eec58470e741fc66de88b3bb91da015b1a018576ee700eb0103733c68ddcdfcd30b405adb735d9e4033657addcb96ccda0b66bab97cf7148f4
+    "@vaadin/component-base": "npm:~25.3.8"
+    "@vaadin/icon": "npm:~25.3.8"
+    "@vaadin/vaadin-themable-mixin": "npm:~25.3.8"
+  checksum: 10/81eec15e9a04e22af7fe59f36c378d32e33824af98325ca6de954f3ce7e3ee7d7275f8d25d0bfafb5ad8480c7a201142e9cd108efdbfed4dceda0790cf0fd38e
   languageName: node
   linkType: hard
 
-"@vaadin/vaadin-themable-mixin@npm:~25.3.2":
-  version: 25.3.2
-  resolution: "@vaadin/vaadin-themable-mixin@npm:25.3.2"
+"@vaadin/vaadin-themable-mixin@npm:~25.3.5, @vaadin/vaadin-themable-mixin@npm:~25.3.8":
+  version: 25.3.8
+  resolution: "@vaadin/vaadin-themable-mixin@npm:25.3.8"
   dependencies:
     "@open-wc/dedupe-mixin": "npm:^1.3.0"
-    "@vaadin/component-base": "npm:~25.3.2"
+    "@vaadin/component-base": "npm:~25.3.8"
     lit: "npm:^3.0.0"
-  checksum: 10/ae18650b69eedd47a47f2e21dc5fdc094995d26585ddd1dde9858264a3477f635c1fe356c1383640260051467fafb2c37a64511d9624c2104e4760ee348b1233
+  checksum: 10/282870769e8aa20d5f23ad77805a6c3c9d03c7bc40264745ca5d00f24629a5be3a055ee3b4566cfb3acd6474c67edafc6841cbbb0feffa5f24686bf78358f9e4
   languageName: node
   linkType: hard
 
@@ -3951,13 +3965,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@wc-toolkit/storybook-helpers@npm:^10.5.1":
-  version: 10.5.1
-  resolution: "@wc-toolkit/storybook-helpers@npm:10.5.1"
+"@wc-toolkit/storybook-helpers@npm:^10.7.7":
+  version: 10.7.7
+  resolution: "@wc-toolkit/storybook-helpers@npm:10.7.7"
   peerDependencies:
     lit: ^2.0.0 || ^3.0.0
     storybook: ">=10.1.11-0 <11.0.0-0"
-  checksum: 10/73422b4b389adea1dc3314e71c765e95f21021ac5757ff55701b38232cbff217685bb4d3a5eb71e0e883d1b3606edef107ae3af63c4040257597e523ca3b8290
+  checksum: 10/75b99f47660efc8f62c673113b533712482ac552ade55f4b6d7d690e6f6f5a4a05be24a9d4640ac21e329694811c9aea7d69abc4aef0cc88a70872852987ee31
   languageName: node
   linkType: hard
 
@@ -4229,15 +4243,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"acorn-import-phases@npm:^1.0.3":
-  version: 1.0.4
-  resolution: "acorn-import-phases@npm:1.0.4"
-  peerDependencies:
-    acorn: ^8.14.0
-  checksum: 10/471050ac7d9b61909c837b426de9eeef2958997f6277ad7dea88d5894fd9b3245d8ed4a225c2ca44f814dbb20688009db7a80e525e8196fc9e98c5285b66161d
-  languageName: node
-  linkType: hard
-
 "acorn-jsx@npm:^5.3.2":
   version: 5.3.2
   resolution: "acorn-jsx@npm:5.3.2"
@@ -4262,15 +4267,6 @@ __metadata:
   bin:
     acorn: bin/acorn
   checksum: 10/77f2de5051a631cf1729c090e5759148459cdb76b5f5c70f890503d629cf5052357b0ce783c0f976dd8a93c5150f59f6d18df1def3f502396a20f81282482fa4
-  languageName: node
-  linkType: hard
-
-"acorn@npm:^8.16.0":
-  version: 8.16.0
-  resolution: "acorn@npm:8.16.0"
-  bin:
-    acorn: bin/acorn
-  checksum: 10/690c673bb4d61b38ef82795fab58526471ad7f7e67c0e40c4ff1e10ecd80ce5312554ef633c9995bfc4e6d170cef165711f9ca9e49040b62c0c66fbf2dd3df2b
   languageName: node
   linkType: hard
 
@@ -4329,6 +4325,20 @@ __metadata:
     ajv:
       optional: true
   checksum: 10/70c263ded219bf277ffd9127f793b625f10a46113b2e901e150da41931fcfd7f5592da6d66862f4449bb157ffe65867c3294a7df1d661cc232c4163d5a1718ed
+  languageName: node
+  linkType: hard
+
+"ajv-formats@npm:^3.0.1":
+  version: 3.0.1
+  resolution: "ajv-formats@npm:3.0.1"
+  dependencies:
+    ajv: "npm:^8.0.0"
+  peerDependencies:
+    ajv: ^8.0.0
+  peerDependenciesMeta:
+    ajv:
+      optional: true
+  checksum: 10/5679b9f9ced9d0213a202a37f3aa91efcffe59a6de1a6e3da5c873344d3c161820a1f11cc29899661fee36271fd2895dd3851b6461c902a752ad661d1c1e8722
   languageName: node
   linkType: hard
 
@@ -5728,13 +5738,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"enhanced-resolve@npm:^5.22.2":
-  version: 5.24.2
-  resolution: "enhanced-resolve@npm:5.24.2"
+"enhanced-resolve@npm:^5.27.0":
+  version: 5.27.2
+  resolution: "enhanced-resolve@npm:5.27.2"
   dependencies:
     graceful-fs: "npm:^4.2.4"
     tapable: "npm:^2.3.3"
-  checksum: 10/92c801d0f6b635cd5e91762497de1b499082112129870a8672f04f44eb955fbafe69eb27281a788297e33ecae28b4c6151bf74a6ac1a2b5828f85c18d127a340
+  checksum: 10/d439d0410e0654c9372e4be44dcd3ec2f5d0d4393b0dd9c9a26667d1404f8032d1f98731d0290afa08454382b62ad799420f17cb450feca823cbc10f36403545
   languageName: node
   linkType: hard
 
@@ -5862,13 +5872,6 @@ __metadata:
   version: 1.7.0
   resolution: "es-module-lexer@npm:1.7.0"
   checksum: 10/b6f3e576a3fed4d82b0d0ad4bbf6b3a5ad694d2e7ce8c4a069560da3db6399381eaba703616a182b16dde50ce998af64e07dcf49f2ae48153b9e07be3f107087
-  languageName: node
-  linkType: hard
-
-"es-module-lexer@npm:^2.1.0":
-  version: 2.3.1
-  resolution: "es-module-lexer@npm:2.3.1"
-  checksum: 10/15bd9f6d70ec7f046a308b7fbeb56a1fd4bde09e6a46df0015caee58bd5888fc114029754e922ca68577b761890ac95cc450683424209464530cfe54f69b8566
   languageName: node
   linkType: hard
 
@@ -6176,16 +6179,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint-scope@npm:5.1.1":
-  version: 5.1.1
-  resolution: "eslint-scope@npm:5.1.1"
-  dependencies:
-    esrecurse: "npm:^4.3.0"
-    estraverse: "npm:^4.1.1"
-  checksum: 10/c541ef384c92eb5c999b7d3443d80195fcafb3da335500946f6db76539b87d5826c8f2e1d23bf6afc3154ba8cd7c8e566f8dc00f1eea25fdf3afc8fb9c87b238
-  languageName: node
-  linkType: hard
-
 "eslint-scope@npm:^7.2.2":
   version: 7.2.2
   resolution: "eslint-scope@npm:7.2.2"
@@ -6284,13 +6277,6 @@ __metadata:
   dependencies:
     estraverse: "npm:^5.2.0"
   checksum: 10/44ffcd89e714ea6b30143e7f119b104fc4d75e77ee913f34d59076b40ef2d21967f84e019f84e1fd0465b42cdbf725db449f232b5e47f29df29ed76194db8e16
-  languageName: node
-  linkType: hard
-
-"estraverse@npm:^4.1.1":
-  version: 4.3.0
-  resolution: "estraverse@npm:4.3.0"
-  checksum: 10/3f67ad02b6dbfaddd9ea459cf2b6ef4ecff9a6082a7af9d22e445b9abc082ad9ca47e1825557b293fcdae477f4714e561123e30bb6a5b2f184fb2bad4a9497eb
   languageName: node
   linkType: hard
 
@@ -6893,10 +6879,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"gridstack@npm:^12.4.2":
-  version: 12.4.2
-  resolution: "gridstack@npm:12.4.2"
-  checksum: 10/d66c51fe0bb6a5d3842a57e9a347bcfb874a8b15d02f526a2345e1b5750f4ccad2f44acfb9845c7c49bd4e8863789537444f4ad857d5508cb7c1464b9c22c89f
+"gridstack@npm:~14.0.0":
+  version: 14.0.0
+  resolution: "gridstack@npm:14.0.0"
+  checksum: 10/56b3e93b38d4c2832fadb824742c703d05aaaa43d951dd4a61953dc08d8c51add5b1f24590d009f1062d0a68181e1eca3dcbffbc5b7f205f26cc333f2f33d121
   languageName: node
   linkType: hard
 
@@ -7122,10 +7108,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"http-link-header@npm:^1.1.3":
-  version: 1.1.3
-  resolution: "http-link-header@npm:1.1.3"
-  checksum: 10/fae99528f5477eb3cd054b56db5d2d95496bde2d8ce6a85f145f523eb5050051fc9723b293e07135c86fcfaca0a38f7d0c6232bd4191725dc767a30744e0c804
+"http-link-header@npm:^1.1.4":
+  version: 1.1.4
+  resolution: "http-link-header@npm:1.1.4"
+  checksum: 10/dde87948b24abcda365d9fa07768625129dde771153be399afb47877976560cda37a8686fc6a8ce523b46516726492c300ef43567a4e34257aaf3d317577b087
   languageName: node
   linkType: hard
 
@@ -7212,22 +7198,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"i18next-http-backend@npm:^4.0.2":
-  version: 4.0.2
-  resolution: "i18next-http-backend@npm:4.0.2"
-  checksum: 10/74a596938612fe331f4f65af3b5dafc69d84fd50feb60fc25a914344e046c3079ade8903e989399ec5c3780026787a063f8c8d20bdb90216887a94a499921f78
+"i18next-http-backend@npm:^4.0.4":
+  version: 4.1.2
+  resolution: "i18next-http-backend@npm:4.1.2"
+  checksum: 10/ededb06ca2682c3745fa04bb886828779a1f408c8f71eae2da426eb66142c3da798a06f495c5cfc2f3a9fd54296c5eac93bab8898695a6b15286d605e6d921e9
   languageName: node
   linkType: hard
 
-"i18next@npm:^26.3.6":
-  version: 26.4.2
-  resolution: "i18next@npm:26.4.2"
+"i18next@npm:^26.7.1":
+  version: 26.7.2
+  resolution: "i18next@npm:26.7.2"
   peerDependencies:
     typescript: ^5 || ^6 || ^7
   peerDependenciesMeta:
     typescript:
       optional: true
-  checksum: 10/7cf060a81682a63d0900c584b03a25557da88afcefebca613ca24c2a1af1322cdf606ba3dffa2d3900b3cf0fa6c3a945d89a0e50517d1b76ac5acb070ac76173
+  checksum: 10/43bc0c79b4590108c81887dcf0cf583107bf6052fb7d658281fdabb5a8e7304a1869031acab7dd3cfeb267bb445dfa6f967643a39098666fcfdfcb1d9a494b82
   languageName: node
   linkType: hard
 
@@ -8026,13 +8012,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"loader-runner@npm:^4.3.2":
-  version: 4.3.2
-  resolution: "loader-runner@npm:4.3.2"
-  checksum: 10/fc0cf0026cdea7182720f58e8ff07869334bf299bd451d6192a8c2c4119ad493f1e0f5df099d031e81361f96196150d21047bf415edef4dc1e0fa02fa65ecced
-  languageName: node
-  linkType: hard
-
 "locate-path@npm:^6.0.0":
   version: 6.0.0
   resolution: "locate-path@npm:6.0.0"
@@ -8353,18 +8332,19 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimizer-webpack-plugin@npm:^5.6.1":
-  version: 5.6.1
-  resolution: "minimizer-webpack-plugin@npm:5.6.1"
+"minimizer-webpack-plugin@npm:^5.14.0":
+  version: 5.15.0
+  resolution: "minimizer-webpack-plugin@npm:5.15.0"
   dependencies:
-    "@jridgewell/trace-mapping": "npm:^0.3.25"
     jest-worker: "npm:^27.4.5"
-    schema-utils: "npm:^4.3.0"
-    terser: "npm:^5.31.1"
+    schema-utils: "npm:^4.8.5"
+    terser: "npm:^5.51.0"
   peerDependencies:
     webpack: ^5.1.0
   peerDependenciesMeta:
     "@minify-html/node":
+      optional: true
+    "@napi-rs/image":
       optional: true
     "@swc/core":
       optional: true
@@ -8382,13 +8362,19 @@ __metadata:
       optional: true
     html-minifier-terser:
       optional: true
+    imagemin:
+      optional: true
     lightningcss:
       optional: true
     postcss:
       optional: true
+    sharp:
+      optional: true
+    svgo:
+      optional: true
     uglify-js:
       optional: true
-  checksum: 10/c9168bea57cdcd338721068996735b68e5660bab775011710e524d8b7673db249b410641e89d8f3f88c0807c4d954f9b874a2b5ba4795e75af9d08c91ed4c40a
+  checksum: 10/162335f3fa562ef4cd82e2c21186737a4d1dbada2562e7c960db49cbdb593069b4f1276c115eda053a8970a2fdba5bcc95662e75fdca1fb7970078a37f767c09
   languageName: node
   linkType: hard
 
@@ -8489,7 +8475,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "model@workspace:ui/component/model"
   dependencies:
-    "@openremote/util": "npm:~1.32.1"
+    "@openremote/util": "npm:~1.36.0"
   languageName: unknown
   linkType: soft
 
@@ -8595,13 +8581,6 @@ __metadata:
   version: 0.6.3
   resolution: "negotiator@npm:0.6.3"
   checksum: 10/2723fb822a17ad55c93a588a4bc44d53b22855bf4be5499916ca0cab1e7165409d0b288ba2577d7b029f10ce18cf2ed8e703e5af31c984e1e2304277ef979837
-  languageName: node
-  linkType: hard
-
-"neo-async@npm:^2.6.2":
-  version: 2.6.2
-  resolution: "neo-async@npm:2.6.2"
-  checksum: 10/1a7948fea86f2b33ec766bc899c88796a51ba76a4afc9026764aedc6e7cde692a09067031e4a1bf6db4f978ccd99e7f5b6c03fe47ad9865c3d4f99050d67e002
   languageName: node
   linkType: hard
 
@@ -9348,13 +9327,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"qs@npm:^6.16.0":
-  version: 6.16.0
-  resolution: "qs@npm:6.16.0"
+"qs@npm:^6.16.1":
+  version: 6.17.1
+  resolution: "qs@npm:6.17.1"
   dependencies:
     es-define-property: "npm:^1.0.1"
     side-channel: "npm:^1.1.1"
-  checksum: 10/7fbf9c2eb9c9bbd8997700caecc4b057ac259635873deefd5027fb26d06d79426cf468da55da87ffd147a24e93d3641352d8ac6664bd84688ad5b2f0b8d04828
+  checksum: 10/032a642c783fa93277c703591643734519c1e96ed2a9ea83a371fda4187dd9d6c2e5b66a69378a77e5a824bf8c4d1d0654295c069a9ff6c55509c0112c459a28
   languageName: node
   linkType: hard
 
@@ -9547,13 +9526,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"reselect@npm:^4.1.8":
-  version: 4.1.8
-  resolution: "reselect@npm:4.1.8"
-  checksum: 10/199984d9872f71cd207f4aa6e6fd2bd48d95154f7aa9b3aee3398335f39f5491059e732f28c12e9031d5d434adab2c458dc8af5afb6564d0ad37e1644445e09c
-  languageName: node
-  linkType: hard
-
 "reselect@npm:^5.1.0":
   version: 5.2.0
   resolution: "reselect@npm:5.2.0"
@@ -9620,20 +9592,20 @@ __metadata:
 
 "resolve@patch:resolve@npm%3A^1.1.6#optional!builtin<compat/resolve>, resolve@patch:resolve@npm%3A^1.22.4#optional!builtin<compat/resolve>":
   version: 1.22.11
-  resolution: "resolve@patch:resolve@npm%3A1.22.11#optional!builtin<compat/resolve>::version=1.22.11&hash=9bd1a5"
+  resolution: "resolve@patch:resolve@npm%3A1.22.11#optional!builtin<compat/resolve>::version=1.22.11&hash=c3c19d"
   dependencies:
     is-core-module: "npm:^2.16.1"
     path-parse: "npm:^1.0.7"
     supports-preserve-symlinks-flag: "npm:^1.0.0"
   bin:
     resolve: bin/resolve
-  checksum: 10/c990146fed81dd7792c56c1d62c170a8c8330bee86ef5d2524f0b1db79cfd9a6e2b4ad3cd4742b2685e51117b67be5d6f8cfd6ffa9c57bd64a1c8c8c9ff4c965
+  checksum: 10/fd342cad25e52cd6f4f3d1716e189717f2522bfd6641109fe7aa372f32b5714a296ed7c238ddbe7ebb0c1ddfe0b7f71c9984171024c97cf1b2073e3e40ff71a8
   languageName: node
   linkType: hard
 
 "resolve@patch:resolve@npm%3A^1.22.2#optional!builtin<compat/resolve>":
   version: 1.22.12
-  resolution: "resolve@patch:resolve@npm%3A1.22.12#optional!builtin<compat/resolve>::version=1.22.12&hash=9bd1a5"
+  resolution: "resolve@patch:resolve@npm%3A1.22.12#optional!builtin<compat/resolve>::version=1.22.12&hash=c3c19d"
   dependencies:
     es-errors: "npm:^1.3.0"
     is-core-module: "npm:^2.16.1"
@@ -9641,7 +9613,7 @@ __metadata:
     supports-preserve-symlinks-flag: "npm:^1.0.0"
   bin:
     resolve: bin/resolve
-  checksum: 10/7c0ee8a1bd6126d7adde06b8cbba7578f6b791560200cd235b696106b9803038fcf680f0273b350a4e9476de1a5194a9a77827cb08e10d80bea38f4d63b1d254
+  checksum: 10/f80ad2c2b6820331cbe079198a184ffce322cfeca140065118066276bc08b03d5fa2c1ce652aeb584ec74050d1f656f46f034cc0dd9300452c5ab7866907f8c0
   languageName: node
   linkType: hard
 
@@ -9649,8 +9621,8 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "rest@workspace:ui/component/rest"
   dependencies:
-    "@openremote/rest": "npm:~1.32.1"
-    "@openremote/util": "npm:~1.32.1"
+    "@openremote/rest": "npm:~1.36.0"
+    "@openremote/util": "npm:~1.36.0"
     "@rspack/core": "npm:^1.7.10"
     model: "workspace:*"
     typescript: "npm:^5.9.3"
@@ -9958,15 +9930,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"schema-utils@npm:^4.3.0, schema-utils@npm:^4.3.3":
-  version: 4.3.3
-  resolution: "schema-utils@npm:4.3.3"
+"schema-utils@npm:^4.8.2, schema-utils@npm:^4.8.5":
+  version: 4.8.6
+  resolution: "schema-utils@npm:4.8.6"
   dependencies:
-    "@types/json-schema": "npm:^7.0.9"
-    ajv: "npm:^8.9.0"
-    ajv-formats: "npm:^2.1.1"
+    "@types/json-schema": "npm:^7.0.15"
+    ajv: "npm:^8.20.0"
+    ajv-formats: "npm:^3.0.1"
     ajv-keywords: "npm:^5.1.0"
-  checksum: 10/dba77a46ad7ff0c906f7f09a1a61109e6cb56388f15a68070b93c47a691f516c6a3eb454f81a8cceb0a0e55b87f8b05770a02bfb1f4e0a3143b5887488b2f900
+  peerDependencies:
+    webpack: ^5.0.0
+  peerDependenciesMeta:
+    webpack:
+      optional: true
+  bin:
+    schema-utils: bin/schema-utils.js
+  checksum: 10/ce480f9bf9b34fa64da00e12fadc87d9b8680b5be3fcf8b9b5e78d76dafc07edc72ed6f907bbf88881c9c23cc0f6f5a674fa6ff836823d41535758c303f8fb23
   languageName: node
   linkType: hard
 
@@ -10655,7 +10634,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tapable@npm:^2.0.0, tapable@npm:^2.3.0":
+"tapable@npm:^2.0.0":
   version: 2.3.0
   resolution: "tapable@npm:2.3.0"
   checksum: 10/496a841039960533bb6e44816a01fffc2a1eb428bb2051ecab9e87adf07f19e1f937566cbbbb09dceff31163c0ffd81baafcad84db900b601f0155dd0b37e9f2
@@ -10676,6 +10655,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"tapable@npm:^2.3.4":
+  version: 2.3.6
+  resolution: "tapable@npm:2.3.6"
+  checksum: 10/fd413799de3cd81698802f7484c493b47d5e894eaf2352a6327d9998b7bed718e973225cf55ef9f85b7358036a5e781c455a2df7982352f9490a1a329535f89a
+  languageName: node
+  linkType: hard
+
 "tar@npm:^6.1.11, tar@npm:^6.1.2":
   version: 6.2.1
   resolution: "tar@npm:6.2.1"
@@ -10690,7 +10676,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"terser@npm:^5.10.0, terser@npm:^5.31.1":
+"terser@npm:^5.10.0":
   version: 5.46.0
   resolution: "terser@npm:5.46.0"
   dependencies:
@@ -10701,6 +10687,20 @@ __metadata:
   bin:
     terser: bin/terser
   checksum: 10/331e4f5a165d91d16ac6a95b510d4f5ef24679e4bc9e1b4e4182e89b7245f614d24ce0def583e2ca3ca45f82ba810991e0c5b66dd4353a6e0b7082786af6bd35
+  languageName: node
+  linkType: hard
+
+"terser@npm:^5.51.0":
+  version: 5.51.4
+  resolution: "terser@npm:5.51.4"
+  dependencies:
+    "@jridgewell/source-map": "npm:^0.3.3"
+    acorn: "npm:^8.15.0"
+    commander: "npm:^2.20.0"
+    source-map-support: "npm:~0.5.20"
+  bin:
+    terser: bin/terser
+  checksum: 10/d6460ed13339687abb2eee7caac30b1b446dde984692fc5dfee7d0eeb69d15aca23e8611bd35184016c508cd5be8e566ef8da45669b35132fbef7e78a2adcab1
   languageName: node
   linkType: hard
 
@@ -11301,12 +11301,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"watchpack@npm:^2.5.2":
-  version: 2.5.2
-  resolution: "watchpack@npm:2.5.2"
+"watchpack@npm:^2.6.4":
+  version: 2.6.4
+  resolution: "watchpack@npm:2.6.4"
   dependencies:
     graceful-fs: "npm:^4.1.2"
-  checksum: 10/203a41249b20521da0d86d9449510b66764440a189351eb3d2f84257bfddd4713ba984b7a1e1c1ef5938d987f7df37ee960ec0e2606a204d372f6366ea816e25
+  checksum: 10/7cadb3ed21a0a3af04def0f9e3a05b8ca423ad8974141525feffe242eb3747b60da8d403ae18e766cd8ab878117f948921ac24840a9835b67a14ad386d98930d
   languageName: node
   linkType: hard
 
@@ -11412,45 +11412,39 @@ __metadata:
   languageName: node
   linkType: hard
 
-"webpack-sources@npm:^3.5.0":
-  version: 3.5.1
-  resolution: "webpack-sources@npm:3.5.1"
-  checksum: 10/50b9699a3ab9a698e117d8a6b816235576f17e60aeca0a44269041773f960c3beb2ad10d07bc5f2ef8eebde3db5275c6a23566dad475db8f840a34a7bfabd2c3
+"webpack-sources@npm:^3.7.1":
+  version: 3.7.1
+  resolution: "webpack-sources@npm:3.7.1"
+  checksum: 10/8cc64bcb3729f8b3251d32ff077824c8de7d4c9589fe34c8d0350f82deb4153eb7d719100bd88c5d0442dce68fd186a1db30d28d37726f0160181904476d52cc
   languageName: node
   linkType: hard
 
-"webpack@npm:^5.108.3":
-  version: 5.108.4
-  resolution: "webpack@npm:5.108.4"
+"webpack@npm:^5.112.2":
+  version: 5.113.0
+  resolution: "webpack@npm:5.113.0"
   dependencies:
     "@types/estree": "npm:^1.0.8"
     "@types/json-schema": "npm:^7.0.15"
     "@webassemblyjs/ast": "npm:^1.14.1"
     "@webassemblyjs/wasm-edit": "npm:^1.14.1"
     "@webassemblyjs/wasm-parser": "npm:^1.14.1"
-    acorn: "npm:^8.16.0"
-    acorn-import-phases: "npm:^1.0.3"
     browserslist: "npm:^4.28.1"
     chrome-trace-event: "npm:^1.0.2"
-    enhanced-resolve: "npm:^5.22.2"
-    es-module-lexer: "npm:^2.1.0"
-    eslint-scope: "npm:5.1.1"
+    enhanced-resolve: "npm:^5.27.0"
     events: "npm:^3.2.0"
     graceful-fs: "npm:^4.2.11"
-    loader-runner: "npm:^4.3.2"
     mime-db: "npm:^1.54.0"
-    minimizer-webpack-plugin: "npm:^5.6.1"
-    neo-async: "npm:^2.6.2"
-    schema-utils: "npm:^4.3.3"
-    tapable: "npm:^2.3.0"
-    watchpack: "npm:^2.5.2"
-    webpack-sources: "npm:^3.5.0"
+    minimizer-webpack-plugin: "npm:^5.14.0"
+    schema-utils: "npm:^4.8.2"
+    tapable: "npm:^2.3.4"
+    watchpack: "npm:^2.6.4"
+    webpack-sources: "npm:^3.7.1"
   peerDependenciesMeta:
     webpack-cli:
       optional: true
   bin:
     webpack: bin/webpack.js
-  checksum: 10/f93cbd33e76a0ba8b708600ca0be66f172dda8f3eff5d201e4a1021af38a5c5d6b57a5d7eaf9a525fbd383907a05d92c2a04b21839e509a03bcbd61f13fa6093
+  checksum: 10/f5ca9ab508800289da4f961af18b7d74388aacb2f0be8595d6a2dc7597ad4b135287ce1e20ee955a522d5f75c409c4963ea017a610ddc869ffaac0d83d44320c
   languageName: node
   linkType: hard
 
