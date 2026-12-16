@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -76,6 +77,7 @@ public class FleetExporter {
     private final int maxConcurrent;
     private final long permitTimeoutNanos;
     private final LongSupplier nanoClock;
+    private final ZoneId storageZone;
     private final Set<Permit> permits = ConcurrentHashMap.newKeySet();
 
     public FleetExporter(PeriodValueRepository repository, int maxRows, int maxConcurrent) {
@@ -84,7 +86,17 @@ public class FleetExporter {
 
     public FleetExporter(PeriodValueRepository repository, int maxRows, int maxConcurrent,
                          Duration permitTimeout, LongSupplier nanoClock) {
+        this(repository, maxRows, maxConcurrent, permitTimeout, nanoClock, ZoneId.systemDefault());
+    }
+
+    /**
+     * @param storageZone the zone OpenRemote stores data point timestamps in (the JVM default zone); decides
+     *                    which interval periods are marked as incomplete by a repeated local hour
+     */
+    public FleetExporter(PeriodValueRepository repository, int maxRows, int maxConcurrent,
+                         Duration permitTimeout, LongSupplier nanoClock, ZoneId storageZone) {
         this.repository = repository;
+        this.storageZone = storageZone;
         this.maxRows = maxRows;
         if (maxConcurrent < 1) {
             LOG.warning(MAX_CONCURRENT + "=" + maxConcurrent + " is below 1, using 1");
@@ -275,7 +287,9 @@ public class FleetExporter {
      * received and the intervals the period has. A period without data, or an asset the caller
      * cannot read the sum or the count attribute of, gets empty consumption and 0 received, never 0 kWh. The
      * intervals a period has follow each asset's own interval length (its minutes attribute, the
-     * default when absent or invalid).
+     * default when absent or invalid). A period containing a clock change that repeats an hour in the storage
+     * zone is marked {@link FleetExportCsv#DST_REPEATED_HOUR}: its repeated-hour intervals overwrite each
+     * other in storage, so it lacks them and their energy.
      */
     private long writeIntervals(ExportPlan plan, OutputStream out, Writer writer) throws IOException {
         FleetExportRegisters.Group group = plan.groups().get(0);
@@ -287,6 +301,7 @@ public class FleetExporter {
         boolean monthly = plan.period().report() == FleetExportReport.MONTHLY;
         List<LocalDate> periods = plan.period().periods();
         Map<Integer, Map<LocalDate, String>> expectedByLength = new HashMap<>();
+        Map<LocalDate, String> incompleteReason = incompleteReasons(periods, monthly);
         List<Asset<?>> assets = plan.assets();
         long rows = 0;
         for (int from = 0; from < assets.size(); from += BATCH_SIZE) {
@@ -315,6 +330,7 @@ public class FleetExporter {
                     cells.add(received ? PeriodRows.number(sum.sum()) : null);
                     cells.add(received ? String.valueOf(sum.received()) : "0");
                     cells.add(expected.get(period));
+                    cells.add(incompleteReason.get(period));
                     writer.write(FleetExportCsv.line(cells));
                     rows++;
                 }
@@ -332,6 +348,17 @@ public class FleetExporter {
                 .map(value -> ((Number) value).intValue())
                 .orElse(null);
         return IntervalDays.effectiveMinutes(configured);
+    }
+
+    private Map<LocalDate, String> incompleteReasons(List<LocalDate> periods, boolean monthly) {
+        Map<LocalDate, String> reasons = new HashMap<>();
+        for (LocalDate start : periods) {
+            LocalDate end = monthly ? start.withDayOfMonth(start.lengthOfMonth()) : start;
+            if (IntervalDays.repeatsStoredHour(start, end, storageZone)) {
+                reasons.put(start, FleetExportCsv.DST_REPEATED_HOUR);
+            }
+        }
+        return reasons;
     }
 
     private static Map<LocalDate, String> expectedPerPeriod(List<LocalDate> periods, boolean monthly, int minutes) {

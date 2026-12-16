@@ -126,8 +126,8 @@
         "monthlyHint": "De stand aan het begin en einde van elke maand, en het verbruik.",
         "daily": "Dagelijkse meterstanden",
         "dailyHint": "De stand aan het begin en einde van elke dag, en het verbruik.",
-        "monthlyIntervalHint": "Het verbruik per maand, en de ontvangen en verwachte intervallen.",
-        "dailyIntervalHint": "Het verbruik per dag, en de ontvangen en verwachte intervallen."
+        "monthlyIntervalHint": "Het verbruik per maand, en de ontvangen en verwachte intervallen. De maand van de klokwisseling in de herfst is gemarkeerd als onvolledig: het herhaalde uur kan niet worden opgeslagen.",
+        "dailyIntervalHint": "Het verbruik per dag, en de ontvangen en verwachte intervallen. De dag van de klokwisseling in de herfst is gemarkeerd als onvolledig: het herhaalde uur kan niet worden opgeslagen."
       },
       "period": "Periode",
       "period.thisMonth": "Deze maand tot nu toe",

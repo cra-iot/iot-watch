@@ -17,7 +17,8 @@ import java.util.TreeMap;
  * A {@code measured_at} later than the message timestamp is dropped as well: an interval cannot
  * end after it was delivered, and OpenRemote rewrites a future event timestamp to now, which
  * would store a second data point in the same Prague day and count that day twice.
- * For a repeated {@code measured_at} the later reading in the list wins.
+ * For a repeated {@code measured_at} the readings are merged field by field: a value of the later reading
+ * in the list wins, a value only the earlier one carries is kept, and a warning is reported.
  *
  * <p>The same routing and failure rules as {@link ReadingRouter} apply: a reading flagged
  * {@code decoded:false} or {@code ok:false} is dropped; a reading tagged with {@code external_id}
@@ -104,6 +105,12 @@ public final class IntervalReadings {
                 warnings.add("dropped reading at " + at + " without a numeric " + POWER_TOTAL + " or "
                     + ENERGY_ACTIVE_INTERVAL);
                 continue;
+            }
+            Interval previous = byTime.get(at);
+            if (previous != null) {
+                warnings.add("repeated reading at " + at + " merged field by field, the later values win");
+                power = power != null ? power : previous.powerKw();
+                energy = energy != null ? energy : previous.energyKwh();
             }
             byTime.put(at, new Interval(at, power, energy));
         }

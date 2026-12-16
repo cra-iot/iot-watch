@@ -2,10 +2,17 @@ package org.openremote.test.iotwatch
 
 import org.openremote.manager.iotwatch.IntervalDays
 import org.openremote.manager.iotwatch.IntervalMeterProcessor
+import org.openremote.manager.iotwatch.IntervalStore
 import spock.lang.Specification
 
 import java.time.Instant
 import java.time.LocalDate
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.locks.ReentrantLock
+import java.util.function.LongSupplier
+import java.util.function.Supplier
 
 import static org.openremote.manager.iotwatch.IntervalMeterProcessor.*
 
@@ -209,4 +216,88 @@ class IntervalMeterProcessorTest extends Specification {
         warnings[0].contains("60 min")
         store.series(ASSET, ENERGY).size() == 4
     }
+
+    def "storage runs under the lock of the message's asset"() {
+        given:
+        List<String> locked = []
+        def locking = { String assetId, Supplier action -> locked << assetId; action.get() } as IntervalMeterProcessor.AssetLocking
+        def lockedProcessor = new IntervalMeterProcessor(store, { NOW } as LongSupplier, locking)
+
+        when:
+        def events = lockedProcessor.process(ASSET, day19(), ALL, MSG, { warnings << it })
+
+        then:
+        locked == [ASSET]
+        events*.name as Set == [POWER, ENERGY, DAY_SUM, DAY_COUNT] as Set
+    }
+
+    def "a message without valid readings does not take the lock"() {
+        given:
+        List<String> locked = []
+        def locking = { String assetId, Supplier action -> locked << assetId; action.get() } as IntervalMeterProcessor.AssetLocking
+        def lockedProcessor = new IntervalMeterProcessor(store, { NOW } as LongSupplier, locking)
+
+        when:
+        def events = lockedProcessor.process(ASSET, [data_decoded: [readings: []]], ALL, MSG, { warnings << it })
+
+        then:
+        events.isEmpty()
+        locked.isEmpty()
+    }
+
+    def "two messages for the same day processed at once leave the full daily sum, not a stale one"() {
+        given: "a store whose first day sum pauses after reading, so a second message could write in between"
+        def entered = new CountDownLatch(1)
+        def paused = new AtomicBoolean()
+        def slow = new FakeIntervalStore() {
+            @Override
+            IntervalStore.DaySum sumDay(String assetId, LocalDate day) {
+                def sum = super.sumDay(assetId, day)
+                if (paused.compareAndSet(false, true)) {
+                    entered.countDown()
+                    Thread.sleep(300)
+                }
+                return sum
+            }
+        }
+        def lock = new ReentrantLock()
+        def locking = { String assetId, Supplier action ->
+            lock.lock()
+            try {
+                return action.get()
+            } finally {
+                lock.unlock()
+            }
+        } as IntervalMeterProcessor.AssetLocking
+        def concurrent = new IntervalMeterProcessor(slow, { NOW } as LongSupplier, locking)
+        def first = message([["2026-11-18T23:15:00Z", 7.0d, 1.75d], ["2026-11-18T23:30:00Z", 6.0d, 1.5d]])
+        def second = message([["2026-11-18T23:45:00Z", 4.0d, 1.0d], ["2026-11-19T00:00:00Z", 5.0d, 1.25d]])
+        long stamp = IntervalDays.dayStampMillis(DAY_19)
+
+        when:
+        def a = Thread.start { concurrent.process(ASSET, first, ALL, MSG, {}) }
+        entered.await(5, TimeUnit.SECONDS)
+        def b = Thread.start { concurrent.process(ASSET, second, ALL, MSG, {}) }
+        a.join(5000)
+        b.join(5000)
+
+        then:
+        slow.series(ASSET, ENERGY).size() == 4
+        slow.series(ASSET, DAY_SUM)[stamp] == 5.5d
+        slow.series(ASSET, DAY_COUNT)[stamp] == 4
+    }
+
+    def "readings later than now are not stored, even when the message timestamp is in the future"() {
+        given: "a message stamped two hours ahead with one past and one future reading"
+        def msg = message([["2026-11-21T09:45:00Z", 4.0d, 1.0d], ["2026-11-21T11:00:00Z", 5.0d, 1.25d]])
+
+        when:
+        def events = processor.process(ASSET, msg, ALL, NOW + 7_200_000L, { warnings << it })
+
+        then:
+        store.series(ASSET, ENERGY).keySet() == [ms("2026-11-21T09:45:00Z")] as Set
+        warnings.any { it.contains("later than message timestamp") }
+        events.every { it.timestamp <= NOW }
+    }
 }
+

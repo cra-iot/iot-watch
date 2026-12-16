@@ -19,7 +19,8 @@ import java.util.List;
  * bounds are never off by an hour.
  *
  * The last period must be finished: yesterday or earlier (daily), last month or earlier (monthly),
- * so its row would not change between two exports.
+ * so no new readings of the device itself are expected for it. Its row can still change between two
+ * exports when data arrives late or is re-sent, as interval meter data from a distributor does.
  */
 public record FleetExportPeriod(FleetExportReport report, LocalDate from, LocalDate to) {
 

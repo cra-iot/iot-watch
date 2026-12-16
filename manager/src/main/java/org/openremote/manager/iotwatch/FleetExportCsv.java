@@ -109,8 +109,15 @@ public final class FleetExportCsv {
     }
 
     /**
+     * incomplete_reason of an interval period containing the autumn clock change: the intervals of the
+     * repeated hour overwrite each other in storage, so the period lacks them and their energy.
+     */
+    public static final String DST_REPEATED_HOUR = "dst_repeated_hour";
+
+    /**
      * The interval export header: the period column, assetId, name, the identity columns, then the
-     * consumption column (group key and unit), intervals_received and intervals_expected.
+     * consumption column (group key and unit), intervals_received, intervals_expected and incomplete_reason
+     * ({@link #DST_REPEATED_HOUR} for a period that cannot be complete because of how data points are stored).
      */
     public static List<String> intervalHeader(FleetExportPeriod period, FleetExportRegisters.Group group) {
         List<String> header = new ArrayList<>();
@@ -121,6 +128,7 @@ public final class FleetExportCsv {
         header.add(group.unit().isEmpty() ? group.key() : group.key() + "_" + group.unit());
         header.add("intervals_received");
         header.add("intervals_expected");
+        header.add("incomplete_reason");
         return header;
     }
 

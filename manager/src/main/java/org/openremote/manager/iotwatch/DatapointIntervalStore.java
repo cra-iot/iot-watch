@@ -1,5 +1,6 @@
 package org.openremote.manager.iotwatch;
 
+import jakarta.persistence.EntityManager;
 import org.hibernate.Session;
 import org.openremote.container.persistence.PersistenceService;
 import org.openremote.manager.datapoint.AssetDatapointService;
@@ -42,19 +43,23 @@ public class DatapointIntervalStore implements IntervalStore {
 
     @Override
     public DaySum sumDay(String assetId, LocalDate day) {
+        return persistence.doReturningTransaction(em -> sumDay(em, assetId, day));
+    }
+
+    /** As {@link #sumDay(String, LocalDate)}, inside the caller's transaction. */
+    public static DaySum sumDay(EntityManager em, String assetId, LocalDate day) {
         Instant start = Instant.ofEpochMilli(IntervalDays.dayStartMillis(day));
         Instant end = Instant.ofEpochMilli(IntervalDays.dayEndMillis(day));
-        return persistence.doReturningTransaction(em ->
-                em.unwrap(Session.class).doReturningWork(connection -> {
-                    try (PreparedStatement st = connection.prepareStatement(SUM_DAY_SQL)) {
-                        st.setString(1, assetId);
-                        st.setObject(2, PeriodValueRepository.stored(start));
-                        st.setObject(3, PeriodValueRepository.stored(end));
-                        try (ResultSet rs = st.executeQuery()) {
-                            rs.next();
-                            return new DaySum(rs.getBigDecimal("kwh").doubleValue(), rs.getInt("n"));
-                        }
-                    }
-                }));
+        return em.unwrap(Session.class).doReturningWork(connection -> {
+            try (PreparedStatement st = connection.prepareStatement(SUM_DAY_SQL)) {
+                st.setString(1, assetId);
+                st.setObject(2, PeriodValueRepository.stored(start));
+                st.setObject(3, PeriodValueRepository.stored(end));
+                try (ResultSet rs = st.executeQuery()) {
+                    rs.next();
+                    return new DaySum(rs.getBigDecimal("kwh").doubleValue(), rs.getInt("n"));
+                }
+            }
+        });
     }
 }

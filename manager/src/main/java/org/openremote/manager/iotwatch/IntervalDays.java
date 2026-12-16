@@ -4,6 +4,8 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.zone.ZoneOffsetTransition;
+import java.time.zone.ZoneRules;
 
 /**
  * Prague day arithmetic for interval meters (interval length configurable, default 15 minutes).
@@ -67,5 +69,24 @@ public final class IntervalDays {
     public static int expectedIntervals(LocalDate firstDay, LocalDate lastDayInclusive, int intervalMinutes) {
         return (int) (Duration.ofMillis(dayEndMillis(lastDayInclusive) - dayStartMillis(firstDay)).toMinutes()
             / intervalMinutes);
+    }
+
+    /**
+     * Whether the inclusive range of Prague days contains a clock change of the storage zone that repeats an
+     * hour of local time. OpenRemote stores data points as local time of the JVM zone, so the intervals of the
+     * repeated hour overwrite each other: such a range can never hold all its intervals and lacks their energy.
+     */
+    public static boolean repeatsStoredHour(LocalDate firstDay, LocalDate lastDayInclusive, ZoneId storageZone) {
+        ZoneRules rules = storageZone.getRules();
+        Instant start = Instant.ofEpochMilli(dayStartMillis(firstDay));
+        Instant end = Instant.ofEpochMilli(dayEndMillis(lastDayInclusive));
+        ZoneOffsetTransition transition = rules.nextTransition(start.minusMillis(1));
+        while (transition != null && transition.getInstant().isBefore(end)) {
+            if (transition.isOverlap()) {
+                return true;
+            }
+            transition = rules.nextTransition(transition.getInstant());
+        }
+        return false;
     }
 }

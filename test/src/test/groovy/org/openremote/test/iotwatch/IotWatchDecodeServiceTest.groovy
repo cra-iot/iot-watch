@@ -1,5 +1,14 @@
 package org.openremote.test.iotwatch
 
+import org.openremote.container.message.MessageBrokerService
+import org.openremote.container.persistence.PersistenceService
+import org.openremote.manager.asset.AssetProcessingService
+import org.openremote.manager.asset.AssetStorageService
+import org.openremote.manager.datapoint.AssetDatapointService
+import org.openremote.manager.event.ClientEventService
+import org.openremote.manager.iotwatch.IntervalMeterEventInterceptor
+import org.openremote.model.Container
+import org.openremote.manager.asset.OutdatedAttributeEvent
 import org.openremote.manager.iotwatch.DecoderRegistry
 import org.openremote.manager.iotwatch.IntervalMeterDecoder
 import org.openremote.manager.iotwatch.IntervalMeterProcessor
@@ -169,6 +178,100 @@ class IotWatchDecodeServiceTest extends Specification {
         then:
         service.dispatched*.ref*.name.flatten().contains("energy_consumption_day")
         store.series("iv1", IntervalMeterProcessor.ENERGY).size() == 2
+    }
+
+    def "an outdated interval meter message is still decoded"() {
+        given:
+        def store = new FakeIntervalStore()
+        service.intervalProcessor = new IntervalMeterProcessor(store)
+        service.planCache.put("iv1", new IotWatchDecodeService.CachedPlan("master", null,
+            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), null, [] as Set, 15))
+
+        when:
+        service.onOutdatedRawValue(new OutdatedAttributeEvent(new AttributeEvent("iv1", "rawValue", intervalMessage(), MSG_TS)))
+
+        then:
+        store.series("iv1", IntervalMeterProcessor.ENERGY).size() == 2
+        service.dispatched*.ref*.name.flatten().contains("energy_consumption_day")
+    }
+
+    def "outdated messages of other asset types, outdated non-rawValue events and unknown assets are ignored"() {
+        given:
+        def store = new FakeIntervalStore()
+        service.intervalProcessor = new IntervalMeterProcessor(store)
+        service.planCache.put("iv1", new IotWatchDecodeService.CachedPlan("master", null,
+            new DecoderRegistry.DecodePlan(new IntervalMeterDecoder(), IntervalMeterProcessor.ATTRIBUTES), null, [] as Set, 15))
+        service.planCache.put("w1", plan("master", "AABB", ["currentReading"] as Set, null, [] as Set))
+
+        when:
+        service.onOutdatedRawValue(new OutdatedAttributeEvent(new AttributeEvent("w1", "rawValue", [data_decoded: [currentReading: 10d]], 1000L)))
+        service.onOutdatedRawValue(new OutdatedAttributeEvent(new AttributeEvent("iv1", "energy_consumption_day", 5.5d, MSG_TS)))
+        service.onOutdatedRawValue(new OutdatedAttributeEvent(new AttributeEvent("unknown", "rawValue", intervalMessage(), MSG_TS)))
+
+        then:
+        service.dispatched.isEmpty()
+        store.points.isEmpty()
+    }
+
+    def "an outdated interval meter message is recognised from the event's asset class while the plan cache is refreshed"() {
+        given: "no cached plan, as between removeAsset and put while an asset save re-caches it"
+        def enriched = new AttributeEvent("iv1", "rawValue", intervalMessage(), MSG_TS)
+        enriched.assetClass = ElectricityIntervalMeterAsset
+        def water = new AttributeEvent("w1", "rawValue", [:], MSG_TS)
+        water.assetClass = WaterMeterAsset
+
+        expect:
+        service.isIntervalMeter(enriched)
+        !service.isIntervalMeter(water)
+        !service.isIntervalMeter(new AttributeEvent("iv1", "rawValue", intervalMessage(), MSG_TS))
+    }
+
+    def "subscriber callbacks are decoded on the decode executor, never on the delivering thread"() {
+        given:
+        service.decodeExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
+        def ran = new java.util.concurrent.CompletableFuture<Thread>()
+
+        when:
+        service.decodeAsync({ ran.complete(Thread.currentThread()) })
+
+        then:
+        !ran.get(5, java.util.concurrent.TimeUnit.SECONDS).is(Thread.currentThread())
+
+        when: "a stopped executor neither throws nor runs the task on the caller"
+        service.decodeExecutor.shutdown()
+        boolean ranAfterStop = false
+        service.decodeAsync({ ranAfterStop = true })
+
+        then:
+        noExceptionThrown()
+        !ranAfterStop
+    }
+
+    def "init registers the interval meter interceptor and the processor does not use OpenRemote's asset lock"() {
+        given:
+        def processing = Mock(AssetProcessingService)
+        def storage = Mock(AssetStorageService)
+        def container = Mock(Container) {
+            getService(AssetStorageService) >> storage
+            getService(AssetProcessingService) >> processing
+            getService(ClientEventService) >> Mock(ClientEventService)
+            getService(MessageBrokerService) >> Mock(MessageBrokerService)
+            getService(PersistenceService) >> Mock(PersistenceService)
+            getService(AssetDatapointService) >> Mock(AssetDatapointService)
+            getConfig() >> [:]
+        }
+        def plain = new IotWatchDecodeService()
+
+        when:
+        plain.init(container)
+        plain.withIntervalLock("iv1", { [] })
+
+        then:
+        1 * processing.addEventInterceptor({ it instanceof IntervalMeterEventInterceptor })
+        0 * storage.withAssetLock(_, _)
+
+        cleanup:
+        plain.stop(container)
     }
 
     def "a processor failure is logged, not thrown"() {

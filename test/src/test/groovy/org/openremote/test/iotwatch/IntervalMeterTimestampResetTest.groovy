@@ -3,6 +3,7 @@ package org.openremote.test.iotwatch
 import org.openremote.manager.asset.AssetProcessingService
 import org.openremote.manager.asset.AssetStorageService
 import org.openremote.manager.datapoint.AssetDatapointService
+import org.openremote.manager.iotwatch.IntervalDays
 import org.openremote.manager.iotwatch.IntervalMeterProcessor
 import org.openremote.manager.security.ManagerIdentityService
 import org.openremote.model.asset.impl.ThingAsset
@@ -12,6 +13,7 @@ import org.openremote.model.attribute.AttributeRef
 import org.openremote.model.attribute.MetaItem
 import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset
 import org.openremote.model.security.Realm
+import org.openremote.model.util.ValueUtil
 import org.openremote.model.value.MetaItemType
 import org.openremote.model.value.ValueType
 import org.openremote.test.ManagerContainerTrait
@@ -87,6 +89,21 @@ class IntervalMeterTimestampResetTest extends Specification implements ManagerCo
         return attribute(assetId, name).getTimestamp().orElse(0L)
     }
 
+    /** The end of the 15-minute interval containing the instant, as measured_at of a reading. */
+    private static long intervalEnd(long millis) {
+        return millis - Math.floorMod(millis, 900_000L) + 900_000L
+    }
+
+    /**
+     * Sends one reading through the real decoder, as ingest does: a rawValue message newer than the
+     * creation stamp of rawValue, carrying a past measured_at.
+     */
+    private void sendReading(String assetId, long measuredAt, double energyKwh) {
+        Map message = [data_decoded: [readings: [[measured_at: measuredAt, energy_active_interval: energyKwh]]]]
+        assetProcessingService.sendAttributeEvent(new AttributeEvent(assetId, "rawValue",
+                ValueUtil.JSON.convertValue(message, ValueType.ObjectMap), System.currentTimeMillis()))
+    }
+
     def "OpenRemote still stamps a value-less attribute of a created asset with the current time"() {
         given:
         def thing = new ThingAsset("TEST-RESET-PROBE-1")
@@ -136,22 +153,28 @@ class IntervalMeterTimestampResetTest extends Specification implements ManagerCo
         attribute(id, IntervalMeterProcessor.POWER).getValue().orElse(null) == 4.0d
     }
 
-    def "a past event then sets the current value of a new interval meter, with one data point"() {
+    def "a past reading then sets the current values of a new interval meter, with one data point each"() {
         given:
         def id = createMeter("TEST-RESET-0002")
         conditions.eventually { assert storedTimestamp(id, IntervalMeterProcessor.DAY_SUM) == 0L }
-        long past = System.currentTimeMillis() - 2 * DAY
+        long at = intervalEnd(System.currentTimeMillis() - 2 * DAY)
+        long dayStamp = IntervalDays.dayStampMillis(IntervalDays.dayOf(at))
 
         when:
-        assetProcessingService.sendAttributeEvent(
-                new AttributeEvent(id, IntervalMeterProcessor.DAY_SUM, 12.5d, past))
+        sendReading(id, at, 12.5d)
 
-        then:
+        then: "the decoder's daily and interval events set the current values"
         conditions.eventually {
             assert attribute(id, IntervalMeterProcessor.DAY_SUM).getValue().orElse(null) == 12.5d
+            assert attribute(id, IntervalMeterProcessor.DAY_COUNT).getValue().orElse(null) == 1
+            assert attribute(id, IntervalMeterProcessor.ENERGY).getValue().orElse(null) == 12.5d
         }
-        storedTimestamp(id, IntervalMeterProcessor.DAY_SUM) == past
-        datapointService.getDatapoints(new AttributeRef(id, IntervalMeterProcessor.DAY_SUM))*.timestamp == [past]
+        storedTimestamp(id, IntervalMeterProcessor.DAY_SUM) == dayStamp
+        storedTimestamp(id, IntervalMeterProcessor.ENERGY) == at
+
+        and: "the history holds exactly the decoder's data points"
+        datapointService.getDatapoints(new AttributeRef(id, IntervalMeterProcessor.DAY_SUM))*.timestamp == [dayStamp]
+        datapointService.getDatapoints(new AttributeRef(id, IntervalMeterProcessor.ENERGY))*.timestamp == [at]
     }
 
     def "saving the meter again before data arrives resets the re-stamped timestamps again"() {
@@ -167,12 +190,11 @@ class IntervalMeterTimestampResetTest extends Specification implements ManagerCo
         then: "OpenRemote still stamps the value-less attribute with the current time on save"
         saved.getAttribute(IntervalMeterProcessor.DAY_SUM).orElseThrow().getTimestamp().orElse(0L) > 0L
 
-        and: "the reset takes it back to 0, so a past event still sets the current value"
+        and: "the reset takes it back to 0, so a past reading still sets the current value"
         conditions.eventually {
             assert storedTimestamp(id, IntervalMeterProcessor.DAY_SUM) == 0L
         }
-        assetProcessingService.sendAttributeEvent(
-                new AttributeEvent(id, IntervalMeterProcessor.DAY_SUM, 7.25d, System.currentTimeMillis() - DAY))
+        sendReading(id, intervalEnd(System.currentTimeMillis() - DAY), 7.25d)
         conditions.eventually {
             assert attribute(id, IntervalMeterProcessor.DAY_SUM).getValue().orElse(null) == 7.25d
         }

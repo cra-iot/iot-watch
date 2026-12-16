@@ -24,6 +24,7 @@ import java.nio.charset.StandardCharsets
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.function.LongSupplier
 
 class FleetExporterTest extends Specification {
@@ -434,8 +435,8 @@ class FleetExporterTest extends Specification {
         rows == 1
         lines[0].split(",").toList() == FleetExportCsv.intervalHeader(plan.period(), plan.groups()[0])
         lines[0].split(",").toList() == ["date", "assetId", "name", "meter_id", "devEui", "external_id", "delivery_point_id",
-                                         "consumption_kWh", "intervals_received", "intervals_expected"]
-        lines[1] == "2026-11-19,id1,I,,\"=\"\"TEST-EUI-id1\"\"\",,,358.5,93,96"
+                                         "consumption_kWh", "intervals_received", "intervals_expected", "incomplete_reason"]
+        lines[1] == "2026-11-19,id1,I,,\"=\"\"TEST-EUI-id1\"\"\",,,358.5,93,96,"
         repository.summedTypes == ["energy_consumption_day"]
         repository.queried.isEmpty()
         loads[0][2] == ["meter_id", "devEui", "external_id", "delivery_point_id", "energy_consumption_day", "interval_count_day", "interval_minutes"]
@@ -455,7 +456,7 @@ class FleetExporterTest extends Specification {
 
         then:
         cells[0] == "2026-10"
-        cells.takeRight(3) == ["11000.25", "2975", "2980"]
+        cells.takeRight(4).take(3) == ["11000.25", "2975", "2980"]
     }
 
     def "each asset's expected intervals follow its own length"() {
@@ -472,7 +473,7 @@ class FleetExporterTest extends Specification {
 
         then:
         rows.collect { it[1] } == ["id1", "id2", "id3"]
-        rows.collect { it.last() } == ["100", "25", "100"]
+        rows.collect { it[-2] } == ["100", "25", "100"]
     }
 
     def "a monthly hourly export expects the month's hours"() {
@@ -486,7 +487,30 @@ class FleetExporterTest extends Specification {
         intervalExporter.write(plan, out)
 
         then:
-        lines(out.toByteArray())[1].split(",", -1).last() == "745"
+        lines(out.toByteArray())[1].split(",", -1)[-2] == "745"
+    }
+
+    def "periods with the autumn clock change of the storage zone are marked incomplete"() {
+        given:
+        def intervalExporter = new FleetExporter(new FakeRepository(), 1_000_000, 2,
+                Duration.ofMinutes(60), System::nanoTime, ZoneId.of(storageZone))
+        def plan = planFor(intervalExporter, request("ElectricityIntervalMeterAsset", report, from, to),
+                ["ElectricityIntervalMeterAsset": [interval("id1", "I")]], false, INTERVAL_NOW)
+        def out = new ByteArrayOutputStream()
+
+        when:
+        intervalExporter.write(plan, out)
+        def rows = lines(out.toByteArray()).drop(1).collect { it.split(",", -1).toList() }
+
+        then:
+        rows.collect { [it[0], it.last()] } == expected
+
+        where:
+        storageZone        | report                   | from         | to           || expected
+        "Europe/Amsterdam" | FleetExportReport.DAILY  | "2026-10-24" | "2026-10-26" || [["2026-10-24", ""], ["2026-10-25", "dst_repeated_hour"], ["2026-10-26", ""]]
+        "Europe/Amsterdam" | FleetExportReport.DAILY  | "2026-03-29" | "2026-03-29" || [["2026-03-29", ""]]
+        "Europe/Amsterdam" | FleetExportReport.MONTHLY | "2026-09-01" | "2026-10-01" || [["2026-09", ""], ["2026-10", "dst_repeated_hour"]]
+        "UTC"              | FleetExportReport.DAILY  | "2026-10-25" | "2026-10-25" || [["2026-10-25", ""]]
     }
 
     def "a period without data has empty consumption and 0 received"() {
@@ -502,11 +526,11 @@ class FleetExporterTest extends Specification {
         def rows = lines(out.toByteArray()).drop(1).collect { it.split(",", -1).toList() }
 
         then:
-        rows.collect { [it[0], it[1]] + it.takeRight(3) } == [
-                ["2026-11-19", "id1", "12", "48", "96"],
-                ["2026-11-20", "id1", "", "0", "96"],
-                ["2026-11-19", "id2", "", "0", "96"],
-                ["2026-11-20", "id2", "", "0", "96"]]
+        rows.collect { [it[0], it[1]] + it.takeRight(4) } == [
+                ["2026-11-19", "id1", "12", "48", "96", ""],
+                ["2026-11-20", "id1", "", "0", "96", ""],
+                ["2026-11-19", "id2", "", "0", "96", ""],
+                ["2026-11-20", "id2", "", "0", "96", ""]]
     }
 
     def "an asset whose interval count the caller cannot read gets no consumption"() {
@@ -522,7 +546,7 @@ class FleetExporterTest extends Specification {
         def cells = lines(out.toByteArray())[1].split(",", -1).toList()
 
         then:
-        cells.takeRight(3) == ["", "0", "96"]
+        cells.takeRight(4) == ["", "0", "96", ""]
         repository.summedTypes.isEmpty()
     }
 
@@ -538,7 +562,7 @@ class FleetExporterTest extends Specification {
         intervalExporter.write(plan, out)
 
         then:
-        lines(out.toByteArray())[1].endsWith(",,0,96")
+        lines(out.toByteArray())[1].endsWith(",,0,96,")
     }
 
     def "an all-zero day is written as 0 kWh, not empty"() {
@@ -553,7 +577,7 @@ class FleetExporterTest extends Specification {
         intervalExporter.write(plan, out)
 
         then:
-        lines(out.toByteArray())[1].endsWith(",0,96,96")
+        lines(out.toByteArray())[1].endsWith(",0,96,96,")
     }
 
     def "restricted callers can export interval meters"() {
@@ -570,7 +594,7 @@ class FleetExporterTest extends Specification {
         then:
         plan.groups()*.key() == ["consumption"]
         rows == 1
-        lines(out.toByteArray())[1].endsWith(",1.5,96,96")
+        lines(out.toByteArray())[1].endsWith(",1.5,96,96,")
     }
 
     def "an empty interval search gives the interval header"() {

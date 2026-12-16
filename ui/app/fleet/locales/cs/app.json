@@ -174,8 +174,8 @@
         "monthlyHint": "Stav na začátku a na konci každého měsíce a spotřeba.",
         "daily": "Denní odečty",
         "dailyHint": "Stav na začátku a na konci každého dne a spotřeba.",
-        "monthlyIntervalHint": "Spotřeba za každý měsíc a počet přijatých a očekávaných intervalů.",
-        "dailyIntervalHint": "Spotřeba za každý den a počet přijatých a očekávaných intervalů."
+        "monthlyIntervalHint": "Spotřeba za každý měsíc a počet přijatých a očekávaných intervalů. Měsíc podzimní změny času je označen jako neúplný: jeho opakovanou hodinu nelze uložit.",
+        "dailyIntervalHint": "Spotřeba za každý den a počet přijatých a očekávaných intervalů. Den podzimní změny času je označen jako neúplný: jeho opakovanou hodinu nelze uložit."
       },
       "period": "Období",
       "period.thisMonth": "Tento měsíc",

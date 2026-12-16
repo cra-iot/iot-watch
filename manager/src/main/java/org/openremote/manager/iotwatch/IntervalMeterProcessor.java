@@ -12,6 +12,7 @@ import java.util.TreeSet;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 /**
  * Processes one interval meter message: stores every interval as a data point, recomputes the
@@ -24,6 +25,12 @@ import java.util.function.LongSupplier;
  * points are still stored; an event carries the newest stored value whose timestamp is not in the future.
  * In particular, the daily values of the current Prague day (stamped 1 ms before its end) are stored but
  * not announced; an older day of the same message is announced instead.
+ *
+ * <p>The storage of one message runs under a per-asset lock ({@link AssetLocking}), so the daily data points
+ * written here are always computed from every interval stored so far. The returned events are processed
+ * asynchronously by OpenRemote in any order; {@link IntervalMeterEventInterceptor} stops OpenRemote from storing
+ * them again as data points and recomputes the value of each daily event when it is processed, so a late event
+ * can neither overwrite a data point nor leave a partial daily value on the attribute.
  */
 public class IntervalMeterProcessor {
 
@@ -33,8 +40,22 @@ public class IntervalMeterProcessor {
     public static final String DAY_COUNT = "interval_count_day";
     public static final Set<String> ATTRIBUTES = Set.of(POWER, ENERGY, DAY_SUM, DAY_COUNT);
 
+    /**
+     * Runs the storage of one message exclusively for its asset, so two messages touching the same Prague
+     * day cannot interleave their read-compute-write of the daily values. In production this is a lock owned
+     * by {@link IotWatchDecodeService}, not OpenRemote's asset lock, and it is not re-entrant.
+     */
+    @FunctionalInterface
+    public interface AssetLocking {
+        List<AttributeEvent> exclusively(String assetId, Supplier<List<AttributeEvent>> action);
+    }
+
+    /** No locking, for single-threaded callers such as unit tests. */
+    public static final AssetLocking NO_LOCKING = (assetId, action) -> action.get();
+
     private final IntervalStore store;
     private final LongSupplier now;
+    private final AssetLocking locking;
 
     public IntervalMeterProcessor(IntervalStore store) {
         this(store, System::currentTimeMillis);
@@ -42,8 +63,14 @@ public class IntervalMeterProcessor {
 
     /** @param now the clock (epoch millis) that decides which values are too new to announce */
     public IntervalMeterProcessor(IntervalStore store, LongSupplier now) {
+        this(store, now, NO_LOCKING);
+    }
+
+    /** @param locking serialises the storage of messages per asset */
+    public IntervalMeterProcessor(IntervalStore store, LongSupplier now, AssetLocking locking) {
         this.store = store;
         this.now = now;
+        this.locking = locking;
     }
 
     /** Stores the intervals and daily values; returns the attribute events to dispatch. */
@@ -61,7 +88,10 @@ public class IntervalMeterProcessor {
     public List<AttributeEvent> process(String assetId, Map<String, Object> message, Set<String> targetNames,
                                         String selector, Set<String> contestedNames, int intervalMinutes,
                                         long messageTimestamp, Consumer<String> warn) {
-        IntervalReadings.Parsed parsed = IntervalReadings.parse(message, messageTimestamp, selector, contestedNames);
+        // A reading later than now is a forecast, not a measurement: bound the message timestamp by the clock,
+        // independently of OpenRemote already rewriting a future event timestamp to now.
+        long boundedTimestamp = Math.min(messageTimestamp, now.getAsLong());
+        IntervalReadings.Parsed parsed = IntervalReadings.parse(message, boundedTimestamp, selector, contestedNames);
         parsed.warnings().forEach(warn);
         List<IntervalReadings.Interval> intervals = parsed.intervals();
         if (intervals.isEmpty()) {
@@ -69,6 +99,12 @@ public class IntervalMeterProcessor {
         }
         IntervalSpacing.check(intervals, intervalMinutes).ifPresent(warn);
 
+        // Only storage runs under the asset lock; the caller dispatches the returned events afterwards.
+        return locking.exclusively(assetId, () -> store(assetId, intervals, targetNames));
+    }
+
+    private List<AttributeEvent> store(String assetId, List<IntervalReadings.Interval> intervals,
+                                       Set<String> targetNames) {
         long nowMillis = now.getAsLong();
         List<AttributeEvent> events = new ArrayList<>();
         storeIntervals(assetId, POWER, IntervalReadings.Interval::powerKw, intervals, targetNames, nowMillis, events);

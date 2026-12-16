@@ -170,8 +170,8 @@
         "monthlyHint": "The reading at the start and end of each month, and the consumption.",
         "daily": "Daily readings",
         "dailyHint": "The reading at the start and end of each day, and the consumption.",
-        "monthlyIntervalHint": "The consumption of each month, and the intervals received and expected.",
-        "dailyIntervalHint": "The consumption of each day, and the intervals received and expected."
+        "monthlyIntervalHint": "The consumption of each month, and the intervals received and expected. The month of the autumn clock change is marked incomplete: its repeated hour cannot be stored.",
+        "dailyIntervalHint": "The consumption of each day, and the intervals received and expected. The day of the autumn clock change is marked incomplete: its repeated hour cannot be stored."
       },
       "period": "Period",
       "period.thisMonth": "This month so far",

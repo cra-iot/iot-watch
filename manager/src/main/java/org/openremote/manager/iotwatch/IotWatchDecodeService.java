@@ -5,6 +5,7 @@ import org.openremote.container.message.MessageBrokerService;
 import org.openremote.container.persistence.PersistenceService;
 import org.openremote.manager.asset.AssetProcessingService;
 import org.openremote.manager.asset.AssetStorageService;
+import org.openremote.manager.asset.OutdatedAttributeEvent;
 import org.openremote.manager.datapoint.AssetDatapointService;
 import org.openremote.manager.event.ClientEventService;
 import org.openremote.model.Container;
@@ -16,14 +17,25 @@ import org.openremote.model.attribute.Attribute;
 import org.openremote.model.attribute.AttributeEvent;
 import org.openremote.model.electricityinterval.ElectricityIntervalMeterAsset;
 import org.openremote.model.query.AssetQuery;
+import org.openremote.model.util.LockByKey;
 import org.openremote.model.watermeter.WaterMeterAsset;
 
 import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 import java.util.logging.Logger;
+
+import static org.openremote.model.util.MapAccess.getInteger;
 
 /**
  * Decodes rawValue changes into typed attributes for IoT Watch asset types, replacing the
@@ -36,6 +48,9 @@ public class IotWatchDecodeService implements ContainerService {
 
     public static final String RAW_VALUE_ATTRIBUTE_NAME = "rawValue";
     public static final String DATA_DECODED_KEY = "data_decoded";
+    /** Threads decoding rawValue messages, default 4. */
+    public static final String OR_IOTWATCH_DECODE_THREADS = "OR_IOTWATCH_DECODE_THREADS";
+    public static final int DECODE_THREADS_DEFAULT = 4;
 
     private static final Logger LOG = Logger.getLogger(IotWatchDecodeService.class.getName());
 
@@ -53,6 +68,8 @@ public class IotWatchDecodeService implements ContainerService {
     protected MessageBrokerService messageBrokerService;
     protected IntervalMeterProcessor intervalProcessor;
     protected AttributeTimestampReset timestampReset;
+    protected final LockByKey intervalLocks = new LockByKey();
+    protected ExecutorService decodeExecutor;
 
     @Override
     public void init(Container container) throws Exception {
@@ -62,8 +79,13 @@ public class IotWatchDecodeService implements ContainerService {
         messageBrokerService = container.getService(MessageBrokerService.class);
         PersistenceService persistenceService = container.getService(PersistenceService.class);
         intervalProcessor = new IntervalMeterProcessor(new DatapointIntervalStore(
-            container.getService(AssetDatapointService.class), persistenceService));
+            container.getService(AssetDatapointService.class), persistenceService),
+            System::currentTimeMillis, this::withIntervalLock);
         timestampReset = new AttributeTimestampReset(persistenceService, assetStorageService);
+        assetProcessingService.addEventInterceptor(
+            new IntervalMeterEventInterceptor(DatapointIntervalStore::sumDay));
+        int threads = getInteger(container.getConfig(), OR_IOTWATCH_DECODE_THREADS, DECODE_THREADS_DEFAULT);
+        decodeExecutor = Executors.newFixedThreadPool(Math.max(1, threads), new DecodeThreadFactory());
     }
 
     @Override
@@ -77,7 +99,9 @@ public class IotWatchDecodeService implements ContainerService {
             new AssetFilter<AttributeEvent>()
                 .setAttributeNames(RAW_VALUE_ATTRIBUTE_NAME)
                 .setAssetClasses(registry.assetClasses()),
-            this::onRawValue);
+            event -> decodeAsync(() -> onRawValue(event)));
+        clientEventService.addSubscription(OutdatedAttributeEvent.class,
+            outdated -> decodeAsync(() -> onOutdatedRawValue(outdated)));
 
         messageBrokerService.getContext().addRoutes(new RouteBuilder() {
             @Override
@@ -97,6 +121,39 @@ public class IotWatchDecodeService implements ContainerService {
 
     @Override
     public void stop(Container container) throws Exception {
+        if (decodeExecutor != null) {
+            decodeExecutor.shutdown();
+            if (!decodeExecutor.awaitTermination(10, TimeUnit.SECONDS)) {
+                decodeExecutor.shutdownNow();
+            }
+        }
+    }
+
+    /**
+     * Hands a subscriber callback to the decode executor. OpenRemote may deliver an event on the thread that
+     * still holds that asset's lock (its executor runs rejected tasks on the caller), and decoding sends new
+     * attribute events for the same asset, which take that lock again: decoding there would block the thread
+     * on its own lock. The executor never runs a task on the caller (unbounded queue).
+     */
+    protected void decodeAsync(Runnable task) {
+        try {
+            decodeExecutor.execute(task);
+        } catch (RejectedExecutionException e) {
+            LOG.warning("IoT Watch decode skipped, service stopping: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Serialises the interval storage per asset with a lock owned by IoT Watch, never OpenRemote's asset lock,
+     * so it cannot meet a thread that holds that lock. One manager instance only.
+     */
+    protected List<AttributeEvent> withIntervalLock(String assetId, Supplier<List<AttributeEvent>> action) {
+        intervalLocks.lock(assetId);
+        try {
+            return action.get();
+        } finally {
+            intervalLocks.unlock(assetId);
+        }
     }
 
     protected void onAssetChange(PersistenceEvent<Asset<?>> event) {
@@ -223,6 +280,48 @@ public class IotWatchDecodeService implements ContainerService {
 
     private static String normaliseEui(String eui) {
         return (eui == null || eui.isBlank()) ? null : DevEuiCache.normalize(eui);
+    }
+
+    /**
+     * OpenRemote publishes a rawValue whose message timestamp is older than the last one only as an
+     * {@link OutdatedAttributeEvent}, so a late or re-sent interval message would otherwise be lost. Interval
+     * meters decode it anyway: storage is an upsert, the daily values are recomputed from storage, and the
+     * resulting events are older than the current values, so OpenRemote stores them only as history. Other
+     * asset types keep ignoring outdated messages. Only the plan cache is consulted, never the database,
+     * because this subscription sees outdated events of every asset.
+     */
+    protected void onOutdatedRawValue(OutdatedAttributeEvent outdated) {
+        AttributeEvent event = outdated.getEvent();
+        if (event == null || !RAW_VALUE_ATTRIBUTE_NAME.equals(event.getName())) {
+            return;
+        }
+        if (!isIntervalMeter(event)) {
+            return;
+        }
+        onRawValue(event);
+    }
+
+    /**
+     * Whether the event's asset is decoded as an interval meter, without the database: from the asset class of
+     * the enriched event, else from the plan cache (briefly empty while an asset save re-caches it).
+     */
+    protected boolean isIntervalMeter(AttributeEvent event) {
+        if (IntervalMeterEventInterceptor.isIntervalMeter(event)) {
+            return true;
+        }
+        CachedPlan cp = planCache.get(event.getId());
+        return cp != null && cp.plan().decoder() instanceof IntervalMeterDecoder;
+    }
+
+    private static final class DecodeThreadFactory implements ThreadFactory {
+        private final AtomicInteger count = new AtomicInteger();
+
+        @Override
+        public Thread newThread(Runnable r) {
+            Thread thread = new Thread(r, "IotWatchDecode-" + count.incrementAndGet());
+            thread.setDaemon(true);
+            return thread;
+        }
     }
 
     protected void onRawValue(AttributeEvent event) {

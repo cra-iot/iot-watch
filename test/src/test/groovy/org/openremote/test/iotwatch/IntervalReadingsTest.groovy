@@ -106,6 +106,34 @@ class IntervalReadingsTest extends Specification {
         parsed.intervals().size() == 1
         parsed.intervals()[0].powerKw() == 2.0d
         parsed.intervals()[0].energyKwh() == 0.5d
+        parsed.warnings().size() == 1
+        parsed.warnings()[0].contains("repeated reading at " + at)
+    }
+
+    def "a repeated timestamp keeps a value only the earlier reading carries"() {
+        given:
+        long at = ms("2026-11-19T00:00:00Z")
+
+        when:
+        def parsed = IntervalReadings.parse(message([reading(at, 1.0d, 0.25d), reading(at, 2.0d, null)]), MSG)
+
+        then:
+        parsed.intervals().size() == 1
+        parsed.intervals()[0].powerKw() == 2.0d
+        parsed.intervals()[0].energyKwh() == 0.25d
+        parsed.warnings().size() == 1
+    }
+
+    def "a repeated timestamp takes a value only the later reading carries"() {
+        given:
+        long at = ms("2026-11-19T00:00:00Z")
+
+        when:
+        def parsed = IntervalReadings.parse(message([reading(at, null, 0.25d), reading(at, 2.0d, null)]), MSG)
+
+        then:
+        parsed.intervals()[0].powerKw() == 2.0d
+        parsed.intervals()[0].energyKwh() == 0.25d
     }
 
     def "a reading without either value is dropped"() {

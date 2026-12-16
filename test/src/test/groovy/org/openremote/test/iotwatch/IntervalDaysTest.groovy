@@ -5,6 +5,7 @@ import spock.lang.Specification
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 
 class IntervalDaysTest extends Specification {
 
@@ -100,5 +101,21 @@ class IntervalDaysTest extends Specification {
         5          | 5         | true
         30         | 30        | true
         60         | 60        | true
+    }
+
+    def "only a range containing a repeated local hour of the storage zone is reported"() {
+        expect:
+        IntervalDays.repeatsStoredHour(LocalDate.parse(first), LocalDate.parse(last), ZoneId.of(zone)) == repeats
+
+        where:
+        first        | last         | zone               || repeats
+        "2026-10-25" | "2026-10-25" | "Europe/Amsterdam" || true
+        "2026-10-24" | "2026-10-24" | "Europe/Amsterdam" || false
+        "2026-10-26" | "2026-10-26" | "Europe/Amsterdam" || false
+        "2026-10-01" | "2026-10-31" | "Europe/Amsterdam" || true
+        // spring forward skips an hour: nothing is overwritten
+        "2026-03-29" | "2026-03-29" | "Europe/Amsterdam" || false
+        "2026-10-25" | "2026-10-25" | "UTC"              || false
+        "2026-01-01" | "2026-12-31" | "UTC"              || false
     }
 }
